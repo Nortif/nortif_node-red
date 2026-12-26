@@ -1,0 +1,38 @@
+# This is a PUBLIC repository (Nortif/nortif_integrations_nodered). Only the package source,
+# its tests, examples and user-facing files are published. Development artifacts stay local.
+
+# Agent and development artifacts
+CLAUDE.md
+**/CLAUDE.md
+AGENTS.md
+**/AGENTS.md
+.claude/
+.cursor/
+.aider*
+backlog/
+TASKS.md
+notes/
+drafts/
+*.draft.md
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.npmrc
+
+# Dependencies and build output
+node_modules/
+coverage/
+*.tgz
+
+# Local Node-RED user directory for manual tests
+.node-red/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
