@@ -37,8 +37,10 @@ function startFake(port = 0) {
     /** Answer the next n commands with 429. */
     next429: 0,
     retryAfterS: 1,
-    /** Report done for every command through the live stream. */
+    /** Report accepted, then `finish`, for every command through the live stream. */
     autoComplete: true,
+    /** Final status the Drive reports for every command. */
+    finish: { status: 'done', code: /** @type {string | null} */ (null) },
     online: true,
     position: 100,
   };
@@ -141,7 +143,7 @@ function startFake(port = 0) {
             20,
           );
           setTimeout(
-            () => push('command', { type: 'command', device_id: DRIVE, command: { ...command, status: 'done' } }),
+            () => push('command', { type: 'command', device_id: DRIVE, command: { ...command, ...state.finish } }),
             40,
           );
         }

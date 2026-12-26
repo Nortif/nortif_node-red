@@ -67,7 +67,7 @@
       <dl class="message-properties">
         <dt>payload <span class="property-type">object</span></dt>
         <dd>同じコマンドを <code>status</code> が変わるたびに送ります: <code>accepted</code>、その後 <code>done</code>、
-          または <code>code</code> 付きの <code>rejected</code>、<code>failed</code>、<code>expired</code>。</dd>
+          または <code>code</code> 付きの <code>rejected</code>、<code>failed</code>、<code>expired</code>。新しい移動に置き換えられた移動は <code>failed</code>(<code>superseded</code>)で終わります。移動が続けて送られるときは正常です。</dd>
       </dl>
     </li>
   </ol>

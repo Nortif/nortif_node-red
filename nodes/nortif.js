@@ -405,6 +405,9 @@ module.exports = (RED) => {
       node.send([null, { topic: config.topic || `nortif/${deviceId}`, payload: command }]);
       if (FINAL_STATUSES.has(command.status)) {
         sent.delete(command.id);
+        // A newer move replaced this one on the Drive: normal when moves follow each other, and the newer
+        // move reports its own progress, so the status is left as it is.
+        if (command.status === 'failed' && command.code === 'superseded') return;
         if (command.status === 'done') node.status({ fill: 'green', shape: 'dot', text: t('status.done') });
         else
           node.status({

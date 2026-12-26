@@ -164,6 +164,24 @@ describe('Nortif nodes in Node-RED', () => {
     await waitFor(() => progress.filter((m) => m.payload.status === 'done').length === 2);
   });
 
+  it('nortif-rotate reports a superseded move on output 2 without an error status', async () => {
+    fake.state.finish = { status: 'failed', code: 'superseded' };
+    await load([rotateNode(), { id: 'sent', type: 'helper' }, { id: 'progress', type: 'helper' }]);
+    const progress = collect('progress');
+    const rot = helper.getNode('rot');
+    /** @type {any[]} */
+    const statuses = [];
+    rot.on('call:status', (/** @type {any} */ call) => statuses.push(call.args[0]));
+    await waitFor(() => fake.state.liveRequests === 1);
+    rot.receive({ payload: 10 });
+    await waitFor(() => progress.some((m) => m.payload.status === 'failed'));
+    const last = progress[progress.length - 1].payload;
+    assert.equal(last.code, 'superseded');
+    await sleep(100);
+    assert.ok(!statuses.some((s) => s.fill === 'red'), JSON.stringify(statuses));
+    fake.state.finish = { status: 'done', code: null };
+  });
+
   it('nortif-rotate moves azimuth and elevation as one command', async () => {
     await load([
       rotateNode({ elevationChannel: '2' }),

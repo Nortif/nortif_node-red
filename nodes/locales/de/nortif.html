@@ -76,7 +76,7 @@
         <dt>payload <span class="property-type">object</span></dt>
         <dd>Derselbe Befehl bei jeder Änderung seines <code>status</code>: <code>accepted</code>, dann
           <code>done</code>, oder <code>rejected</code>, <code>failed</code>, <code>expired</code> mit einem
-          <code>code</code>.</dd>
+          <code>code</code>. Eine Bewegung, die durch eine neuere ersetzt wird, endet als <code>failed</code> mit <code>superseded</code>: normal, wenn Bewegungen aufeinander folgen.</dd>
       </dl>
     </li>
   </ol>

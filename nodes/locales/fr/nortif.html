@@ -74,7 +74,7 @@
         <dt>payload <span class="property-type">object</span></dt>
         <dd>La même commande à chaque changement de son <code>status</code> : <code>accepted</code>, puis
           <code>done</code>, ou <code>rejected</code>, <code>failed</code>, <code>expired</code> avec un
-          <code>code</code>.</dd>
+          <code>code</code>. Un déplacement remplacé par un plus récent se termine par <code>failed</code> avec <code>superseded</code> : c’est normal quand les déplacements se suivent.</dd>
       </dl>
     </li>
   </ol>
