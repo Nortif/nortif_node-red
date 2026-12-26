@@ -82,10 +82,15 @@ Nortif Control allows each token 120 requests and 60 commands per minute and 2 l
 ```sh
 pnpm install
 pnpm lint
+pnpm typecheck
 pnpm test
 ```
 
 Tests run the nodes in Node-RED against a fake Nortif Control API; no account or Drive is needed.
+
+Continuous integration (`.github/workflows/ci.yml`) runs these checks on every pull request and on `main`, runs the tests with Node-RED 3.1, 4 and 5 on the Node.js versions each supports, checks that the npm package holds only the published files, and scans the history for secrets.
+
+Releases: set the version in `package.json`, then push a tag `vX.Y.Z`. `.github/workflows/release.yml` checks again and publishes to npm with provenance, after a maintainer approves it in the `npm` environment.
 
 ## License
 

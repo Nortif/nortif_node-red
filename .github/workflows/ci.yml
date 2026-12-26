@@ -1,0 +1,123 @@
+# Continuous integration for @nortif/node-red.
+# - check:     lint, type-check, tests and the content of the npm package (Node 24, Node-RED from the lockfile)
+# - node-red:  the tests against each supported Node-RED line on the Node.js versions it supports
+# - secrets:   Gitleaks over the full git history (public repository)
+# Publishing: release.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+  check:
+    name: Lint, type-check, test, package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Enable pnpm (version from packageManager)
+        run: |
+          corepack enable pnpm
+          pnpm --version
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Package holds only the published files
+        run: |
+          pnpm pack --dry-run --json > "$RUNNER_TEMP/pack.json"
+          node -e '
+            const files = require(process.argv[1]).files.map((f) => f.path);
+            const allowed = /^(lib\/|nodes\/|examples\/|LICENSE$|README\.md$|package\.json$)/;
+            const bad = files.filter((f) => !allowed.test(f) || /CLAUDE|\.env|\.npmrc|test\//.test(f));
+            console.log(files.length, "files");
+            if (bad.length) { console.error("Not allowed in the package:", bad); process.exit(1); }
+          ' "$RUNNER_TEMP/pack.json"
+
+  node-red:
+    name: Node-RED ${{ matrix.node-red }} on Node.js ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { node-red: 3.1.15, node: 18 }
+          - { node-red: 3.1.15, node: 20 }
+          - { node-red: 4.1.20, node: 20 }
+          - { node-red: 4.1.20, node: 22 }
+          - { node-red: 5.0.12, node: 22 }
+          - { node-red: 5.0.12, node: 24 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pnpm needs a current Node.js: install with Node 24, then run the tests with the matrix version.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install with Node-RED ${{ matrix.node-red }}
+        env:
+          NR: ${{ matrix.node-red }}
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
+          pnpm add -D --save-exact "node-red@$NR" "@node-red/runtime@$NR" "@node-red/editor-api@$NR" \
+            "@node-red/registry@$NR" "@node-red/nodes@$NR" || true
+          node -e 'const v = require("node-red/package.json").version; if (v !== process.argv[1]) { console.error("node-red", v); process.exit(1); }' "$NR"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Tests
+        run: |
+          node --version
+          node --test --test-concurrency=1 test/*.test.js
+
+  secrets:
+    name: Secret scan (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history: a secret removed later is still leaked
+          persist-credentials: false
+
+      - name: Install Gitleaks (checksum verified)
+        run: |
+          f="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$f"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scan the git history
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .
