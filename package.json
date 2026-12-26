@@ -7,10 +7,10 @@
   "homepage": "https://docs.nortif.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Nortif/nortif_integrations_nodered.git"
+    "url": "git+https://github.com/Nortif/nortif_node-red.git"
   },
   "bugs": {
-    "url": "https://github.com/Nortif/nortif_integrations_nodered/issues"
+    "url": "https://github.com/Nortif/nortif_node-red/issues"
   },
   "keywords": [
     "nortif",
