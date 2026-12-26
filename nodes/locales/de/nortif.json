@@ -1,0 +1,77 @@
+{
+  "nortif": {
+    "label": {
+      "name": "Name",
+      "token": "API-Token",
+      "url": "API-Adresse",
+      "account": "Konto",
+      "station": "Station",
+      "drive": "Drive",
+      "rotator": "Rotor",
+      "send": "Senden",
+      "deadband": "Totband",
+      "topic": "Topic",
+      "azimuth": "Azimut",
+      "elevation": "Elevation",
+      "interval": "Mindestabstand",
+      "deadline": "Frist",
+      "what": "Lesen"
+    },
+    "editor": {
+      "chooseAccount": "Wählen Sie zuerst ein Konto",
+      "offline": "offline",
+      "fromMessage": "Aus der Nachricht",
+      "checking": "Wird geprüft…",
+      "signedInAs": "Verbunden als __who__",
+      "tokenTip": "Erstellen Sie einen Token in Nortif Control (Konto → API-Tokens): Nur lesen zum Überwachen, Lesen und steuern, um auch Rotoren zu bewegen.",
+      "tokensPage": "API-Tokens öffnen",
+      "check": "Prüfen",
+      "rotator1": "Rotor 1",
+      "rotator2": "Rotor 2",
+      "rotatorBoth": "Beide",
+      "sendChanges": "Nur Änderungen",
+      "sendAll": "Jede Aktualisierung",
+      "none": "Keiner",
+      "outputSent": "Befehl gesendet",
+      "outputProgress": "Befehlsverlauf",
+      "whatState": "Drive-Zustand",
+      "whatDevice": "Drive-Details",
+      "whatDevices": "Drives der Station",
+      "whatStation": "Station",
+      "whatStations": "Alle Stationen",
+      "whatMe": "Konto"
+    },
+    "status": {
+      "live": "verbunden",
+      "connecting": "verbinde",
+      "rateLimited": "zu viele Anfragen, warte",
+      "unreachable": "Nortif Control nicht erreichbar",
+      "unauthorized": "Token abgelehnt",
+      "forbidden": "für diesen Token nicht erlaubt",
+      "notFound": "Station nicht gefunden",
+      "offline": "Drive offline",
+      "removed": "Drive aus der Station entfernt",
+      "done": "fertig",
+      "stopping": "stoppt"
+    },
+    "error": {
+      "unauthorized": "Nortif Control hat den Token abgelehnt: Er ist falsch, abgelaufen oder widerrufen",
+      "forbidden": "Dieser Token darf das nicht: Prüfen Sie seinen Umfang (Lesen und steuern, um Rotoren zu bewegen) und seine Stationen",
+      "rateLimited": "Zu viele Anfragen für diesen Token; versuchen Sie es später erneut",
+      "deviceOffline": "Der Drive ist offline",
+      "unreachable": "Nortif Control ist nicht erreichbar",
+      "noToken": "Kein API-Token: Öffnen Sie den Konto-Knoten und fügen Sie einen Token ein",
+      "noAccount": "Wählen Sie ein Konto",
+      "noDrive": "Wählen Sie eine Station und einen Drive",
+      "noStation": "Wählen Sie eine Station oder senden Sie msg.station_id",
+      "badPayload": "msg.payload muss ein Azimut, {azimuth, elevation}, \"stop\", {preset} oder {command: \"clear_fault\"} sein",
+      "badPreset": "Die Preset-ID muss 1 bis 16 Zeichen haben",
+      "noElevation": "Dieser Knoten hat keinen Elevationsrotor: Wählen Sie einen im Knoten oder senden Sie nur einen Azimut",
+      "badElevation": "Die Elevation muss zwischen 0 und 180° liegen",
+      "badWhat": "Unbekanntes msg.what: Verwenden Sie state, device, devices, station, stations oder me"
+    },
+    "warn": {
+      "expired": "Eine Bewegung auf __az__° wurde verworfen: Sie konnte nicht vor ihrer Frist gesendet werden"
+    }
+  }
+}

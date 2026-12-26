@@ -1,0 +1,110 @@
+<script type="text/html" data-help-name="nortif-account">
+  <p>La tua connessione a Nortif Control. La usano gli altri nodi Nortif.</p>
+  <h3>Proprietà</h3>
+  <dl class="message-properties">
+    <dt>Token API <span class="property-type">string</span></dt>
+    <dd>Un token API personale di Nortif Control (<b>Account → Token API</b>). Scegli <b>Sola lettura</b> per
+      monitorare, o <b>Lettura e controllo</b> per muovere anche i rotori. Node-RED lo conserva con le sue credenziali
+      cifrate, mai nel flusso.</dd>
+    <dt>Indirizzo API <span class="property-type">string</span></dt>
+    <dd>Lascia <code>https://api.nortif.com</code>, a meno che il supporto Nortif ti indichi un altro indirizzo.</dd>
+  </dl>
+  <h3>Dettagli</h3>
+  <p><b>Verifica</b> mostra il nome e il nominativo dell’account del token.</p>
+  <p>Tutti i nodi che usano questo account condividono una connessione in tempo reale per stazione. Nortif Control
+    consente a ogni token 120 richieste e 60 comandi al minuto, e 2 connessioni in tempo reale.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-state">
+  <p>Invia un messaggio quando un rotore si muove, si ferma o segnala un guasto, o quando il suo Drive va online o
+    offline.</p>
+  <h3>Uscite</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      <ul>
+        <li><code>device_id</code>: il Drive</li>
+        <li><code>ch</code>: il rotore, 1 o 2</li>
+        <li><code>online</code>: il Drive è connesso a Nortif Control</li>
+        <li><code>state</code>: <code>idle</code>, <code>moving_cw</code>, <code>moving_ccw</code>, <code>stopping</code> o <code>fault</code></li>
+        <li><code>moving</code>, <code>fault</code>: <code>true</code> o <code>false</code></li>
+        <li><code>position_deg</code>: dove punta il rotore (azimut, o elevazione per un rotore di elevazione)</li>
+        <li><code>target_deg</code>: dove sta andando mentre si muove, altrimenti <code>null</code></li>
+      </ul>
+    </dd>
+    <dt>telemetry <span class="property-type">object</span></dt>
+    <dd>L’ultimo rapporto completo del Drive, come nell’API di Nortif Control.</dd>
+    <dt>topic <span class="property-type">string</span></dt>
+    <dd>La proprietà Topic, o <code>nortif/&lt;drive&gt;/&lt;rotore&gt;</code>.</dd>
+  </dl>
+  <h3>Dettagli</h3>
+  <p>Con <b>Solo modifiche</b>, un messaggio parte quando cambiano lo stato, l’obiettivo o la connessione del Drive,
+    o quando la posizione si sposta almeno della <b>Banda morta</b>. Con <b>Ogni aggiornamento</b>, ogni rapporto del
+    Drive invia un messaggio. Il nodo invia lo stato attuale appena si connette.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-rotate">
+  <p>Muove un rotore, lo ferma, va a un preset o cancella un guasto. Il token deve avere l’ambito
+    <b>Lettura e controllo</b>.</p>
+  <h3>Ingressi</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number | object | string</span></dt>
+    <dd>
+      <ul>
+        <li><code>120</code>: ruota all’azimut 120°</li>
+        <li><code>{"azimuth": 120, "elevation": 30}</code>: muovi azimut ed elevazione insieme (scegli il rotore di
+          elevazione nel nodo)</li>
+        <li><code>"stop"</code> o <code>{"command": "stop"}</code>: ferma subito</li>
+        <li><code>{"preset": "P1"}</code>: vai a un preset del Drive</li>
+        <li><code>{"command": "clear_fault"}</code>: cancella un guasto di blocco, sovracorrente o congelamento</li>
+      </ul>
+    </dd>
+  </dl>
+  <h3>Uscite</h3>
+  <ol class="node-ports">
+    <li>Comando inviato
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>Il comando come Nortif Control lo ha accettato: <code>id</code>, <code>name</code>, <code>args</code>,
+          <code>status</code> (<code>sent</code>).</dd>
+      </dl>
+    </li>
+    <li>Avanzamento del comando
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>Lo stesso comando a ogni cambio del suo <code>status</code>: <code>accepted</code>, poi
+          <code>done</code>, oppure <code>rejected</code>, <code>failed</code>, <code>expired</code> con un
+          <code>code</code>.</dd>
+      </dl>
+    </li>
+  </ol>
+  <h3>Dettagli</h3>
+  <p>Il nodo invia solo l’ultimo movimento, al massimo uno ogni <b>Intervallo minimo</b>: così un flusso può inviare
+    un nuovo azimut ogni secondo senza raggiungere il limite di 60 comandi al minuto. Un movimento più vicino della
+    <b>Banda morta</b> al precedente non viene reinviato. Un movimento che non si può inviare entro la sua
+    <b>Scadenza</b> viene scartato, mai inviato in ritardo. Lo stop ha sempre la precedenza.</p>
+  <p>Un azimut fuori da 0–360° indica la stessa direzione: <code>-10</code> è 350°.</p>
+  <p>Gli errori vanno a un nodo <i>catch</i>.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-get">
+  <p>Legge da Nortif Control quando arriva un messaggio.</p>
+  <h3>Ingressi</h3>
+  <dl class="message-properties">
+    <dt class="optional">what <span class="property-type">string</span></dt>
+    <dd>Al posto della proprietà <b>Leggi</b>: <code>state</code>, <code>device</code>, <code>devices</code>,
+      <code>station</code>, <code>stations</code> o <code>me</code>.</dd>
+    <dt class="optional">station_id <span class="property-type">string</span></dt>
+    <dd>Al posto della stazione scelta nel nodo.</dd>
+    <dt class="optional">device_id <span class="property-type">string</span></dt>
+    <dd>Al posto del Drive scelto nel nodo.</dd>
+  </dl>
+  <h3>Uscite</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object | array</span></dt>
+    <dd>La risposta dell’API di Nortif Control: lo stato o i dettagli del Drive, i Drive della stazione, la stazione,
+      tutte le stazioni del token o l’account.</dd>
+  </dl>
+  <h3>Dettagli</h3>
+  <p>Per seguire un rotore, usa <b>nortif state</b>: riceve le modifiche in tempo reale senza richieste.</p>
+</script>

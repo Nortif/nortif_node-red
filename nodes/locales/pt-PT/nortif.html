@@ -1,0 +1,110 @@
+<script type="text/html" data-help-name="nortif-account">
+  <p>A ligação ao Nortif Control. Os outros nós Nortif usam-na.</p>
+  <h3>Propriedades</h3>
+  <dl class="message-properties">
+    <dt>Token da API <span class="property-type">string</span></dt>
+    <dd>Um token da API pessoal do Nortif Control (<b>Conta → Tokens de API</b>). Escolher <b>Só leitura</b> para
+      monitorizar, ou <b>Leitura e controlo</b> para também mover os rotores. O Node-RED guarda-o com as credenciais
+      cifradas, nunca no fluxo.</dd>
+    <dt>Endereço da API <span class="property-type">string</span></dt>
+    <dd>Manter <code>https://api.nortif.com</code>, salvo se o suporte da Nortif indicar outro endereço.</dd>
+  </dl>
+  <h3>Detalhes</h3>
+  <p><b>Verificar</b> mostra o nome e o indicativo de chamada da conta do token.</p>
+  <p>Todos os nós que usam esta conta partilham uma ligação em tempo real por estação. O Nortif Control permite a
+    cada token 120 pedidos e 60 comandos por minuto, e 2 ligações em tempo real.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-state">
+  <p>Envia uma mensagem quando um rotor se move, para ou comunica uma falha, ou quando o Drive fica online ou
+    offline.</p>
+  <h3>Saídas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      <ul>
+        <li><code>device_id</code>: o Drive</li>
+        <li><code>ch</code>: o rotor, 1 ou 2</li>
+        <li><code>online</code>: o Drive está ligado ao Nortif Control</li>
+        <li><code>state</code>: <code>idle</code>, <code>moving_cw</code>, <code>moving_ccw</code>, <code>stopping</code> ou <code>fault</code></li>
+        <li><code>moving</code>, <code>fault</code>: <code>true</code> ou <code>false</code></li>
+        <li><code>position_deg</code>: para onde aponta o rotor (azimute, ou elevação num rotor de elevação)</li>
+        <li><code>target_deg</code>: para onde vai enquanto se move; caso contrário, <code>null</code></li>
+      </ul>
+    </dd>
+    <dt>telemetry <span class="property-type">object</span></dt>
+    <dd>O último relatório completo do Drive, como na API do Nortif Control.</dd>
+    <dt>topic <span class="property-type">string</span></dt>
+    <dd>A propriedade Topic, ou <code>nortif/&lt;drive&gt;/&lt;rotor&gt;</code>.</dd>
+  </dl>
+  <h3>Detalhes</h3>
+  <p>Com <b>Apenas alterações</b>, sai uma mensagem quando muda o estado, o alvo ou a ligação do Drive, ou quando a
+    posição se move pelo menos a <b>Banda morta</b>. Com <b>Cada atualização</b>, cada relatório do Drive envia uma
+    mensagem. O nó envia o estado atual logo que se liga.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-rotate">
+  <p>Move um rotor, para-o, vai para uma predefinição ou limpa uma falha. O token precisa do âmbito
+    <b>Leitura e controlo</b>.</p>
+  <h3>Entradas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number | object | string</span></dt>
+    <dd>
+      <ul>
+        <li><code>120</code>: rodar para o azimute 120°</li>
+        <li><code>{"azimuth": 120, "elevation": 30}</code>: mover azimute e elevação em conjunto (escolher o rotor
+          de elevação no nó)</li>
+        <li><code>"stop"</code> ou <code>{"command": "stop"}</code>: parar de imediato</li>
+        <li><code>{"preset": "P1"}</code>: ir para uma predefinição do Drive</li>
+        <li><code>{"command": "clear_fault"}</code>: limpar uma falha de bloqueio, sobrecorrente ou imobilização</li>
+      </ul>
+    </dd>
+  </dl>
+  <h3>Saídas</h3>
+  <ol class="node-ports">
+    <li>Comando enviado
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>O comando tal como o Nortif Control o aceitou: <code>id</code>, <code>name</code>, <code>args</code>,
+          <code>status</code> (<code>sent</code>).</dd>
+      </dl>
+    </li>
+    <li>Progresso do comando
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>O mesmo comando sempre que o <code>status</code> muda: <code>accepted</code>, depois
+          <code>done</code>, ou <code>rejected</code>, <code>failed</code>, <code>expired</code> com um
+          <code>code</code>.</dd>
+      </dl>
+    </li>
+  </ol>
+  <h3>Detalhes</h3>
+  <p>O nó envia apenas o último movimento, no máximo um por <b>Intervalo mínimo</b>: assim, um fluxo pode enviar um
+    novo azimute a cada segundo sem atingir o limite de 60 comandos por minuto. Um movimento mais próximo do anterior
+    do que a <b>Banda morta</b> não é reenviado. Um movimento que não possa ser enviado dentro do <b>Prazo</b> é
+    descartado, nunca enviado tarde. Parar tem sempre prioridade.</p>
+  <p>Um azimute fora de 0–360° indica a mesma direção: <code>-10</code> é 350°.</p>
+  <p>Os erros vão para um nó <i>catch</i>.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-get">
+  <p>Lê do Nortif Control quando chega uma mensagem.</p>
+  <h3>Entradas</h3>
+  <dl class="message-properties">
+    <dt class="optional">what <span class="property-type">string</span></dt>
+    <dd>Em vez da propriedade <b>Ler</b>: <code>state</code>, <code>device</code>, <code>devices</code>,
+      <code>station</code>, <code>stations</code> ou <code>me</code>.</dd>
+    <dt class="optional">station_id <span class="property-type">string</span></dt>
+    <dd>Em vez da estação escolhida no nó.</dd>
+    <dt class="optional">device_id <span class="property-type">string</span></dt>
+    <dd>Em vez do Drive escolhido no nó.</dd>
+  </dl>
+  <h3>Saídas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object | array</span></dt>
+    <dd>A resposta da API do Nortif Control: o estado ou os detalhes do Drive, os Drives da estação, a estação, todas
+      as estações do token ou a conta.</dd>
+  </dl>
+  <h3>Detalhes</h3>
+  <p>Para seguir um rotor, usar <b>nortif state</b>: recebe as alterações em tempo real sem gastar pedidos.</p>
+</script>

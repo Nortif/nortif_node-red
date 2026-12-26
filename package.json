@@ -1,0 +1,56 @@
+{
+  "name": "@nortif/node-red",
+  "version": "0.1.0",
+  "description": "Monitor and move antenna rotators through Nortif Control from Node-RED",
+  "license": "Apache-2.0",
+  "author": "Nortif",
+  "homepage": "https://docs.nortif.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nortif/nortif_integrations_nodered.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nortif/nortif_integrations_nodered/issues"
+  },
+  "keywords": [
+    "nortif",
+    "rotator",
+    "antenna",
+    "ham radio",
+    "amateur radio"
+  ],
+  "files": [
+    "lib/",
+    "nodes/",
+    "examples/",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "node-red": {
+    "version": ">=3.1.0",
+    "nodes": {
+      "nortif": "nodes/nortif.js"
+    }
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@node-red/editor-api": "5.0.12",
+    "@node-red/nodes": "5.0.12",
+    "@node-red/registry": "5.0.12",
+    "@node-red/runtime": "5.0.12",
+    "@types/node": "26.6.12",
+    "node-red": "5.0.12",
+    "node-red-node-test-helper": "0.3.6",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

@@ -1,0 +1,77 @@
+{
+  "nortif": {
+    "label": {
+      "name": "Nom",
+      "token": "Jeton d’API",
+      "url": "Adresse de l’API",
+      "account": "Compte",
+      "station": "Station",
+      "drive": "Drive",
+      "rotator": "Rotor",
+      "send": "Envoyer",
+      "deadband": "Zone morte",
+      "topic": "Topic",
+      "azimuth": "Azimut",
+      "elevation": "Élévation",
+      "interval": "Intervalle minimum",
+      "deadline": "Délai",
+      "what": "Lire"
+    },
+    "editor": {
+      "chooseAccount": "Choisissez d’abord un compte",
+      "offline": "hors ligne",
+      "fromMessage": "Depuis le message",
+      "checking": "Vérification…",
+      "signedInAs": "Connecté en tant que __who__",
+      "tokenTip": "Créez un jeton dans Nortif Control (Compte → Jetons d’API) : Lecture seule pour surveiller, Lecture et commande pour aussi déplacer les rotors.",
+      "tokensPage": "Ouvrir les jetons d’API",
+      "check": "Vérifier",
+      "rotator1": "Rotor 1",
+      "rotator2": "Rotor 2",
+      "rotatorBoth": "Les deux",
+      "sendChanges": "Changements seulement",
+      "sendAll": "Chaque mise à jour",
+      "none": "Aucun",
+      "outputSent": "Commande envoyée",
+      "outputProgress": "Suivi de la commande",
+      "whatState": "État du Drive",
+      "whatDevice": "Détails du Drive",
+      "whatDevices": "Drives de la station",
+      "whatStation": "Station",
+      "whatStations": "Toutes les stations",
+      "whatMe": "Compte"
+    },
+    "status": {
+      "live": "connecté",
+      "connecting": "connexion",
+      "rateLimited": "trop de requêtes, attente",
+      "unreachable": "Nortif Control injoignable",
+      "unauthorized": "jeton refusé",
+      "forbidden": "non autorisé pour ce jeton",
+      "notFound": "station introuvable",
+      "offline": "Drive hors ligne",
+      "removed": "Drive retiré de la station",
+      "done": "terminé",
+      "stopping": "arrêt"
+    },
+    "error": {
+      "unauthorized": "Nortif Control a refusé le jeton : il est incorrect, expiré ou révoqué",
+      "forbidden": "Le jeton ne peut pas faire cela : vérifiez sa portée (Lecture et commande pour déplacer les rotors) et ses stations",
+      "rateLimited": "Trop de requêtes pour ce jeton ; réessayez plus tard",
+      "deviceOffline": "Le Drive est hors ligne",
+      "unreachable": "Impossible de joindre Nortif Control",
+      "noToken": "Aucun jeton API : ouvrez le nœud de compte et collez un jeton",
+      "noAccount": "Choisissez un compte",
+      "noDrive": "Choisissez une station et un Drive",
+      "noStation": "Choisissez une station ou envoyez msg.station_id",
+      "badPayload": "msg.payload doit être un azimut, {azimuth, elevation}, \"stop\", {preset} ou {command: \"clear_fault\"}",
+      "badPreset": "L’ID du préréglage doit avoir de 1 à 16 caractères",
+      "noElevation": "Ce nœud n’a pas de rotor d’élévation : choisissez-en un dans le nœud ou envoyez seulement un azimut",
+      "badElevation": "L’élévation doit être comprise entre 0 et 180°",
+      "badWhat": "msg.what inconnu : utilisez state, device, devices, station, stations ou me"
+    },
+    "warn": {
+      "expired": "Un déplacement vers __az__° a été abandonné : il n’a pas pu être envoyé avant son délai"
+    }
+  }
+}

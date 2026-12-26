@@ -1,0 +1,110 @@
+<script type="text/html" data-help-name="nortif-account">
+  <p>Votre connexion à Nortif Control. Les autres nœuds Nortif l’utilisent.</p>
+  <h3>Propriétés</h3>
+  <dl class="message-properties">
+    <dt>Jeton d’API <span class="property-type">string</span></dt>
+    <dd>Un jeton d’API personnel de Nortif Control (<b>Compte → Jetons d’API</b>). Choisissez <b>Lecture seule</b>
+      pour surveiller, ou <b>Lecture et commande</b> pour aussi déplacer les rotors. Node-RED le garde avec ses
+      identifiants chiffrés, jamais dans le flux.</dd>
+    <dt>Adresse de l’API <span class="property-type">string</span></dt>
+    <dd>Laissez <code>https://api.nortif.com</code>, sauf si le support Nortif vous donne une autre adresse.</dd>
+  </dl>
+  <h3>Détails</h3>
+  <p><b>Vérifier</b> affiche le nom et l’indicatif du compte du jeton.</p>
+  <p>Tous les nœuds qui utilisent ce compte partagent une connexion en direct par station. Nortif Control permet à
+    chaque jeton 120 requêtes et 60 commandes par minute, et 2 connexions en direct.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-state">
+  <p>Envoie un message quand un rotor bouge, s’arrête ou signale un défaut, ou quand son Drive se connecte ou se
+    déconnecte.</p>
+  <h3>Sorties</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      <ul>
+        <li><code>device_id</code> : le Drive</li>
+        <li><code>ch</code> : le rotor, 1 ou 2</li>
+        <li><code>online</code> : le Drive est connecté à Nortif Control</li>
+        <li><code>state</code> : <code>idle</code>, <code>moving_cw</code>, <code>moving_ccw</code>, <code>stopping</code> ou <code>fault</code></li>
+        <li><code>moving</code>, <code>fault</code> : <code>true</code> ou <code>false</code></li>
+        <li><code>position_deg</code> : où pointe le rotor (azimut, ou élévation pour un rotor d’élévation)</li>
+        <li><code>target_deg</code> : où il va pendant qu’il bouge, sinon <code>null</code></li>
+      </ul>
+    </dd>
+    <dt>telemetry <span class="property-type">object</span></dt>
+    <dd>Le dernier rapport complet du Drive, comme dans l’API de Nortif Control.</dd>
+    <dt>topic <span class="property-type">string</span></dt>
+    <dd>La propriété Topic, ou <code>nortif/&lt;drive&gt;/&lt;rotor&gt;</code>.</dd>
+  </dl>
+  <h3>Détails</h3>
+  <p>Avec <b>Changements seulement</b>, un message part quand l’état, la cible ou la connexion du Drive change, ou
+    quand la position bouge d’au moins la <b>Zone morte</b>. Avec <b>Chaque mise à jour</b>, chaque rapport du Drive
+    envoie un message. Le nœud envoie l’état actuel dès qu’il est connecté.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-rotate">
+  <p>Déplace un rotor, l’arrête, va à un préréglage ou efface un défaut. Le jeton doit avoir la portée
+    <b>Lecture et commande</b>.</p>
+  <h3>Entrées</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number | object | string</span></dt>
+    <dd>
+      <ul>
+        <li><code>120</code> : tourner vers l’azimut 120°</li>
+        <li><code>{"azimuth": 120, "elevation": 30}</code> : déplacer azimut et élévation ensemble (choisissez le
+          rotor d’élévation dans le nœud)</li>
+        <li><code>"stop"</code> ou <code>{"command": "stop"}</code> : arrêter tout de suite</li>
+        <li><code>{"preset": "P1"}</code> : aller à un préréglage du Drive</li>
+        <li><code>{"command": "clear_fault"}</code> : effacer un défaut de blocage, de surintensité ou de gel</li>
+      </ul>
+    </dd>
+  </dl>
+  <h3>Sorties</h3>
+  <ol class="node-ports">
+    <li>Commande envoyée
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>La commande telle que Nortif Control l’a acceptée : <code>id</code>, <code>name</code>,
+          <code>args</code>, <code>status</code> (<code>sent</code>).</dd>
+      </dl>
+    </li>
+    <li>Suivi de la commande
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>La même commande à chaque changement de son <code>status</code> : <code>accepted</code>, puis
+          <code>done</code>, ou <code>rejected</code>, <code>failed</code>, <code>expired</code> avec un
+          <code>code</code>.</dd>
+      </dl>
+    </li>
+  </ol>
+  <h3>Détails</h3>
+  <p>Le nœud n’envoie que le dernier déplacement, au plus un par <b>Intervalle minimum</b> : un flux peut ainsi
+    envoyer un nouvel azimut chaque seconde sans atteindre la limite de 60 commandes par minute. Un déplacement plus
+    proche que la <b>Zone morte</b> du précédent n’est pas renvoyé. Un déplacement qui ne peut pas partir dans son
+    <b>Délai</b> est abandonné, jamais envoyé en retard. L’arrêt passe toujours en premier.</p>
+  <p>Un azimut hors de 0–360° désigne la même direction : <code>-10</code> vaut 350°.</p>
+  <p>Les erreurs vont vers un nœud <i>catch</i>.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-get">
+  <p>Lit dans Nortif Control quand un message arrive.</p>
+  <h3>Entrées</h3>
+  <dl class="message-properties">
+    <dt class="optional">what <span class="property-type">string</span></dt>
+    <dd>À la place de la propriété <b>Lire</b> : <code>state</code>, <code>device</code>, <code>devices</code>,
+      <code>station</code>, <code>stations</code> ou <code>me</code>.</dd>
+    <dt class="optional">station_id <span class="property-type">string</span></dt>
+    <dd>À la place de la station choisie dans le nœud.</dd>
+    <dt class="optional">device_id <span class="property-type">string</span></dt>
+    <dd>À la place du Drive choisi dans le nœud.</dd>
+  </dl>
+  <h3>Sorties</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object | array</span></dt>
+    <dd>La réponse de l’API de Nortif Control : l’état ou les détails du Drive, les Drives de la station, la station,
+      toutes les stations du jeton, ou le compte.</dd>
+  </dl>
+  <h3>Détails</h3>
+  <p>Pour suivre un rotor, utilisez <b>nortif state</b> : il reçoit les changements en direct sans requêtes.</p>
+</script>

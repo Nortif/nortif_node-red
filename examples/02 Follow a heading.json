@@ -1,0 +1,152 @@
+[
+  {
+    "id": "nortif-ex2",
+    "type": "tab",
+    "label": "Nortif: follow a heading",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "ex2-c",
+    "type": "comment",
+    "z": "nortif-ex2",
+    "name": "Follow a heading from another flow",
+    "info": "Sends the azimuth that another flow computes (a tracking program, a direction finder, a map click) to rotator 1. The inject node stands in for your source: it sends a heading that turns 3° every second.\n\nnortif rotate sends only the latest heading, at most one every 2 s, so the token stays inside 60 commands a minute.\n\n1. Double-click the Nortif Control account node (in any Nortif node, next to Account, click the pencil) and paste an API token from Nortif Control > Account > API tokens.\n2. In each Nortif node, choose the station and the Drive.\n3. Deploy.",
+    "x": 170,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "ex2-tick",
+    "type": "inject",
+    "z": "nortif-ex2",
+    "name": "every second",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 140,
+    "y": 120,
+    "wires": [["ex2-heading"]]
+  },
+  {
+    "id": "ex2-heading",
+    "type": "function",
+    "z": "nortif-ex2",
+    "name": "your heading source",
+    "func": "// Replace with your own source: msg.payload = azimuth in degrees.\nmsg.payload = Math.round((msg.payload / 1000 * 3) % 360);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 120,
+    "wires": [["ex2-rotate"]]
+  },
+  {
+    "id": "ex2-link",
+    "type": "link in",
+    "z": "nortif-ex2",
+    "name": "heading",
+    "links": [],
+    "x": 375,
+    "y": 180,
+    "wires": [["ex2-rotate"]]
+  },
+  {
+    "id": "ex2-rotate",
+    "type": "nortif-rotate",
+    "z": "nortif-ex2",
+    "name": "",
+    "account": "nortif-example-account",
+    "station": "",
+    "device": "",
+    "azimuthChannel": "1",
+    "elevationChannel": "",
+    "interval": 2,
+    "deadband": 1,
+    "deadline": 10,
+    "topic": "",
+    "x": 560,
+    "y": 140,
+    "wires": [["ex2-sent"], ["ex2-progress"]]
+  },
+  {
+    "id": "ex2-sent",
+    "type": "debug",
+    "z": "nortif-ex2",
+    "name": "sent",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 790,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "ex2-progress",
+    "type": "debug",
+    "z": "nortif-ex2",
+    "name": "progress",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 800,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "ex2-catch",
+    "type": "catch",
+    "z": "nortif-ex2",
+    "name": "",
+    "scope": ["ex2-rotate"],
+    "uncaught": false,
+    "x": 560,
+    "y": 240,
+    "wires": [["ex2-errors"]]
+  },
+  {
+    "id": "ex2-errors",
+    "type": "debug",
+    "z": "nortif-ex2",
+    "name": "errors",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 790,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "nortif-example-account",
+    "type": "nortif-account",
+    "name": "Nortif Control",
+    "url": "https://api.nortif.com"
+  }
+]

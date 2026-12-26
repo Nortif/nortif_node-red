@@ -1,0 +1,77 @@
+{
+  "nortif": {
+    "label": {
+      "name": "Name",
+      "token": "API token",
+      "url": "API address",
+      "account": "Account",
+      "station": "Station",
+      "drive": "Drive",
+      "rotator": "Rotator",
+      "send": "Send",
+      "deadband": "Deadband",
+      "topic": "Topic",
+      "azimuth": "Azimuth",
+      "elevation": "Elevation",
+      "interval": "Minimum interval",
+      "deadline": "Deadline",
+      "what": "Read"
+    },
+    "editor": {
+      "chooseAccount": "Choose an account first",
+      "offline": "offline",
+      "fromMessage": "From the message",
+      "checking": "Checking…",
+      "signedInAs": "Connected as __who__",
+      "tokenTip": "Create a token in Nortif Control (Account → API tokens): Read only to monitor, Read and control to also move rotators.",
+      "tokensPage": "Open API tokens",
+      "check": "Check",
+      "rotator1": "Rotator 1",
+      "rotator2": "Rotator 2",
+      "rotatorBoth": "Both",
+      "sendChanges": "Changes only",
+      "sendAll": "Every update",
+      "none": "None",
+      "outputSent": "Command sent",
+      "outputProgress": "Command progress",
+      "whatState": "Drive state",
+      "whatDevice": "Drive details",
+      "whatDevices": "Drives of the station",
+      "whatStation": "Station",
+      "whatStations": "All stations",
+      "whatMe": "Account"
+    },
+    "status": {
+      "live": "connected",
+      "connecting": "connecting",
+      "rateLimited": "too many requests, waiting",
+      "unreachable": "Nortif Control unreachable",
+      "unauthorized": "token refused",
+      "forbidden": "not allowed for this token",
+      "notFound": "station not found",
+      "offline": "Drive offline",
+      "removed": "Drive removed from the station",
+      "done": "done",
+      "stopping": "stopping"
+    },
+    "error": {
+      "unauthorized": "Nortif Control refused the token: it is wrong, expired or revoked",
+      "forbidden": "The token may not do this: check its scope (Read and control to move rotators) and its stations",
+      "rateLimited": "Too many requests for this token; try again later",
+      "deviceOffline": "The Drive is offline",
+      "unreachable": "Cannot reach Nortif Control",
+      "noToken": "No API token: open the account node and paste a token",
+      "noAccount": "Choose an account",
+      "noDrive": "Choose a station and a Drive",
+      "noStation": "Choose a station, or send msg.station_id",
+      "badPayload": "msg.payload must be an azimuth, {azimuth, elevation}, \"stop\", {preset} or {command: \"clear_fault\"}",
+      "badPreset": "The preset ID must have 1 to 16 characters",
+      "noElevation": "This node has no elevation rotator: choose one in the node, or send only an azimuth",
+      "badElevation": "The elevation must be between 0 and 180°",
+      "badWhat": "Unknown msg.what: use state, device, devices, station, stations or me"
+    },
+    "warn": {
+      "expired": "A move to __az__° was dropped: it could not be sent before its deadline"
+    }
+  }
+}

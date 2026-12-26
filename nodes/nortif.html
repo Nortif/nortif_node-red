@@ -1,0 +1,389 @@
+<script type="text/javascript">
+  (() => {
+    // Brand style guide, colour scale Blue 300 (dark node labels stay readable on it).
+    const NORTIF_COLOR = '#85CDFF';
+    const DEFAULT_URL = 'https://api.nortif.com';
+    const TOKENS_PAGE = 'https://control.nortif.com/account/tokens';
+    /** Texts of this node set (namespace of the module's catalog). */
+    const tr = (key, vars) => RED._(`@nortif/node-red/nortif:nortif.${key}`, vars);
+
+    /**
+     * Asks the runtime (admin route of the nortif-account node) to read from Nortif Control.
+     * The token typed in an account dialog that is not deployed yet travels once to the runtime; a deployed
+     * account uses its stored token.
+     */
+    function query(accountId, what, params, override) {
+      const account = accountId ? RED.nodes.node(accountId) : null;
+      const body = Object.assign({ what }, params || {});
+      if (override) {
+        Object.assign(body, override);
+      } else if (account) {
+        body.id = account.id;
+        body.url = account.url || DEFAULT_URL;
+        const token = account.credentials && account.credentials.token;
+        if (token && token !== '__PWRD__') body.token = token;
+      } else {
+        return Promise.reject(new Error(tr('editor.chooseAccount')));
+      }
+      return new Promise((resolve, reject) => {
+        $.ajax({
+          url: 'nortif-account/query',
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(body),
+          success: (res) => (res && res.error ? reject(new Error(res.error.message)) : resolve(res.result)),
+          error: (xhr) => reject(new Error(xhr.statusText || 'Error')),
+        });
+      });
+    }
+
+    /** Fills a select with options, keeping the saved value even when it is not in the list. */
+    function fill($select, items, saved, empty) {
+      $select.empty();
+      if (empty) $('<option>').val('').text(empty).appendTo($select);
+      let found = false;
+      for (const item of items) {
+        $('<option>').val(item.value).text(item.label).appendTo($select);
+        if (item.value === saved) found = true;
+      }
+      if (saved && !found) $('<option>').val(saved).text(saved).appendTo($select);
+      $select.val(saved || (empty ? '' : items[0] ? items[0].value : ''));
+    }
+
+    function driveLabel(d) {
+      const name = d.name || d.uid;
+      const off = d.online ? '' : ` (${tr('editor.offline')})`;
+      return d.name ? `${name} · ${d.uid}${off}` : `${name}${off}`;
+    }
+
+    /** Station and Drive selects that load from Nortif Control, for the nortif-state, -rotate and -get dialogs. */
+    function setupPickers(node, options) {
+      const $account = $('#node-input-account');
+      const $station = $('#node-input-station');
+      const $device = $('#node-input-device');
+      const $msg = $('#nortif-picker-message');
+      const allowEmpty = options && options.allowEmpty;
+      const savedStation = node.station || '';
+      const savedDevice = node.device || '';
+
+      function show(text) {
+        $msg.text(text || '').toggle(!!text);
+      }
+
+      function loadDevices() {
+        const stationId = $station.val();
+        if (!stationId) {
+          fill($device, [], $device.val() || savedDevice, allowEmpty ? tr('editor.fromMessage') : null);
+          return;
+        }
+        query($account.val(), 'devices', { stationId })
+          .then((drives) => {
+            show('');
+            const items = drives.map((d) => ({ value: d.id, label: driveLabel(d) }));
+            fill($device, items, $device.val() || savedDevice, allowEmpty ? tr('editor.fromMessage') : null);
+          })
+          .catch((e) => show(e.message));
+      }
+
+      function loadStations() {
+        query($account.val(), 'stations')
+          .then((stations) => {
+            show('');
+            const items = stations.map((s) => ({
+              value: s.id,
+              label: s.callsign ? `${s.name} (${s.callsign})` : s.name,
+            }));
+            fill($station, items, $station.val() || savedStation, allowEmpty ? tr('editor.fromMessage') : null);
+            loadDevices();
+          })
+          .catch((e) => show(e.message));
+      }
+
+      fill($station, [], savedStation, allowEmpty ? tr('editor.fromMessage') : null);
+      fill($device, [], savedDevice, allowEmpty ? tr('editor.fromMessage') : null);
+      $account.on('change', () => {
+        if ($account.val() && $account.val() !== '_ADD_') loadStations();
+      });
+      $station.on('change', loadDevices);
+      $('#nortif-picker-refresh').on('click', (e) => {
+        e.preventDefault();
+        loadStations();
+      });
+    }
+
+
+    // ------------------------------------------------------------------------------------------- nortif-account
+
+    RED.nodes.registerType('nortif-account', {
+      category: 'config',
+      defaults: {
+        name: { value: '' },
+        url: {
+          value: DEFAULT_URL,
+          required: true,
+          validate: (v) => /^https:\/\//.test(v) || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]|[^/]+\.localhost)(:\d+)?(\/|$)/.test(v),
+        },
+      },
+      credentials: {
+        token: { type: 'password', required: true },
+      },
+      label: function () {
+        return this.name || 'Nortif Control';
+      },
+      paletteLabel: 'nortif account',
+      oneditprepare: function () {
+        $('#nortif-account-tokens').attr('href', TOKENS_PAGE);
+        $('#nortif-account-check').on('click', (e) => {
+          e.preventDefault();
+          const $out = $('#nortif-account-result');
+          const typed = $('#node-config-input-token').val();
+          const override = { id: this.id, url: $('#node-config-input-url').val() || DEFAULT_URL };
+          if (typed && typed !== '__PWRD__') override.token = typed;
+          $out.text(tr('editor.checking'));
+          query(null, 'me', null, override)
+            .then((me) => {
+              const who = me.callsign ? `${me.name} (${me.callsign})` : me.name;
+              $out.text(tr('editor.signedInAs', { who }));
+            })
+            .catch((err) => $out.text(err.message));
+        });
+      },
+    });
+
+    // --------------------------------------------------------------------------------------------- nortif-state
+
+    RED.nodes.registerType('nortif-state', {
+      category: 'Nortif',
+      color: NORTIF_COLOR,
+      defaults: {
+        name: { value: '' },
+        account: { value: '', type: 'nortif-account', required: true },
+        station: { value: '', required: true },
+        device: { value: '', required: true },
+        channel: { value: '1' },
+        deadband: { value: 1, validate: RED.validators.number() },
+        send: { value: 'changes' },
+        topic: { value: '' },
+      },
+      inputs: 0,
+      outputs: 1,
+      icon: 'font-awesome/fa-compass',
+      label: function () {
+        return this.name || 'nortif state';
+      },
+      paletteLabel: 'nortif state',
+      oneditprepare: function () {
+        setupPickers(this);
+      },
+    });
+
+    // -------------------------------------------------------------------------------------------- nortif-rotate
+
+    RED.nodes.registerType('nortif-rotate', {
+      category: 'Nortif',
+      color: NORTIF_COLOR,
+      defaults: {
+        name: { value: '' },
+        account: { value: '', type: 'nortif-account', required: true },
+        station: { value: '', required: true },
+        device: { value: '', required: true },
+        azimuthChannel: { value: '1' },
+        elevationChannel: { value: '' },
+        interval: { value: 2, validate: (v) => Number(v) >= 1 },
+        deadband: { value: 1, validate: RED.validators.number() },
+        deadline: { value: 10, validate: (v) => Number(v) >= 1 && Number(v) <= 60 },
+        topic: { value: '' },
+      },
+      inputs: 1,
+      outputs: 2,
+      outputLabels: function (i) {
+        return i === 0 ? tr('editor.outputSent') : tr('editor.outputProgress');
+      },
+      icon: 'font-awesome/fa-location-arrow',
+      align: 'right',
+      label: function () {
+        return this.name || 'nortif rotate';
+      },
+      paletteLabel: 'nortif rotate',
+      oneditprepare: function () {
+        setupPickers(this);
+      },
+    });
+
+    // ----------------------------------------------------------------------------------------------- nortif-get
+
+    RED.nodes.registerType('nortif-get', {
+      category: 'Nortif',
+      color: NORTIF_COLOR,
+      defaults: {
+        name: { value: '' },
+        account: { value: '', type: 'nortif-account', required: true },
+        what: { value: 'device' },
+        station: { value: '' },
+        device: { value: '' },
+      },
+      inputs: 1,
+      outputs: 1,
+      icon: 'font-awesome/fa-info-circle',
+      label: function () {
+        return this.name || 'nortif get';
+      },
+      paletteLabel: 'nortif get',
+      oneditprepare: function () {
+        setupPickers(this, { allowEmpty: true });
+      },
+    });
+  })();
+</script>
+
+<script type="text/html" data-template-name="nortif-account">
+  <div class="form-row">
+    <label for="node-config-input-name"><i class="fa fa-tag"></i> <span data-i18n="nortif.label.name"></span></label>
+    <input type="text" id="node-config-input-name" data-i18n="[placeholder]nortif.label.name" />
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-token"><i class="fa fa-key"></i> <span data-i18n="nortif.label.token"></span></label>
+    <input type="password" id="node-config-input-token" placeholder="nt_..." autocomplete="off" />
+  </div>
+  <div class="form-row form-tips">
+    <span data-i18n="nortif.editor.tokenTip"></span>
+    <a id="nortif-account-tokens" target="_blank" rel="noopener noreferrer" data-i18n="nortif.editor.tokensPage"></a>
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-url"><i class="fa fa-globe"></i> <span data-i18n="nortif.label.url"></span></label>
+    <input type="text" id="node-config-input-url" placeholder="https://api.nortif.com" />
+  </div>
+  <div class="form-row">
+    <label></label>
+    <a id="nortif-account-check" class="red-ui-button" href="#"><i class="fa fa-check"></i> <span data-i18n="nortif.editor.check"></span></a>
+    <span id="nortif-account-result" style="margin-left: 10px"></span>
+  </div>
+</script>
+
+<script type="text/html" data-template-name="nortif-state">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="nortif.label.name"></span></label>
+    <input type="text" id="node-input-name" data-i18n="[placeholder]nortif.label.name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-user"></i> <span data-i18n="nortif.label.account"></span></label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-station"><i class="fa fa-home"></i> <span data-i18n="nortif.label.station"></span></label>
+    <select id="node-input-station" style="width: 60%"></select>
+    <a id="nortif-picker-refresh" class="red-ui-button" href="#"><i class="fa fa-refresh"></i></a>
+  </div>
+  <div class="form-row">
+    <label for="node-input-device"><i class="fa fa-cube"></i> <span data-i18n="nortif.label.drive"></span></label>
+    <select id="node-input-device" style="width: 70%"></select>
+  </div>
+  <div class="form-row form-tips" id="nortif-picker-message" style="display: none"></div>
+  <div class="form-row">
+    <label for="node-input-channel"><i class="fa fa-compass"></i> <span data-i18n="nortif.label.rotator"></span></label>
+    <select id="node-input-channel">
+      <option value="1" data-i18n="nortif.editor.rotator1"></option>
+      <option value="2" data-i18n="nortif.editor.rotator2"></option>
+      <option value="all" data-i18n="nortif.editor.rotatorBoth"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-send"><i class="fa fa-filter"></i> <span data-i18n="nortif.label.send"></span></label>
+    <select id="node-input-send">
+      <option value="changes" data-i18n="nortif.editor.sendChanges"></option>
+      <option value="all" data-i18n="nortif.editor.sendAll"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-deadband"><i class="fa fa-arrows-h"></i> <span data-i18n="nortif.label.deadband"></span></label>
+    <input type="number" id="node-input-deadband" min="0" step="0.1" style="width: 80px" /> °
+  </div>
+  <div class="form-row">
+    <label for="node-input-topic"><i class="fa fa-tasks"></i> <span data-i18n="nortif.label.topic"></span></label>
+    <input type="text" id="node-input-topic" placeholder="nortif/<drive>/<rotator>" />
+  </div>
+</script>
+
+<script type="text/html" data-template-name="nortif-rotate">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="nortif.label.name"></span></label>
+    <input type="text" id="node-input-name" data-i18n="[placeholder]nortif.label.name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-user"></i> <span data-i18n="nortif.label.account"></span></label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-station"><i class="fa fa-home"></i> <span data-i18n="nortif.label.station"></span></label>
+    <select id="node-input-station" style="width: 60%"></select>
+    <a id="nortif-picker-refresh" class="red-ui-button" href="#"><i class="fa fa-refresh"></i></a>
+  </div>
+  <div class="form-row">
+    <label for="node-input-device"><i class="fa fa-cube"></i> <span data-i18n="nortif.label.drive"></span></label>
+    <select id="node-input-device" style="width: 70%"></select>
+  </div>
+  <div class="form-row form-tips" id="nortif-picker-message" style="display: none"></div>
+  <div class="form-row">
+    <label for="node-input-azimuthChannel"><i class="fa fa-compass"></i> <span data-i18n="nortif.label.azimuth"></span></label>
+    <select id="node-input-azimuthChannel">
+      <option value="1" data-i18n="nortif.editor.rotator1"></option>
+      <option value="2" data-i18n="nortif.editor.rotator2"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-elevationChannel"><i class="fa fa-arrow-up"></i> <span data-i18n="nortif.label.elevation"></span></label>
+    <select id="node-input-elevationChannel">
+      <option value="" data-i18n="nortif.editor.none"></option>
+      <option value="1" data-i18n="nortif.editor.rotator1"></option>
+      <option value="2" data-i18n="nortif.editor.rotator2"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-interval"><i class="fa fa-clock-o"></i> <span data-i18n="nortif.label.interval"></span></label>
+    <input type="number" id="node-input-interval" min="1" step="1" style="width: 80px" /> s
+  </div>
+  <div class="form-row">
+    <label for="node-input-deadband"><i class="fa fa-arrows-h"></i> <span data-i18n="nortif.label.deadband"></span></label>
+    <input type="number" id="node-input-deadband" min="0" step="0.1" style="width: 80px" /> °
+  </div>
+  <div class="form-row">
+    <label for="node-input-deadline"><i class="fa fa-hourglass-half"></i> <span data-i18n="nortif.label.deadline"></span></label>
+    <input type="number" id="node-input-deadline" min="1" max="60" step="1" style="width: 80px" /> s
+  </div>
+  <div class="form-row">
+    <label for="node-input-topic"><i class="fa fa-tasks"></i> <span data-i18n="nortif.label.topic"></span></label>
+    <input type="text" id="node-input-topic" placeholder="nortif/<drive>" />
+  </div>
+</script>
+
+<script type="text/html" data-template-name="nortif-get">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="nortif.label.name"></span></label>
+    <input type="text" id="node-input-name" data-i18n="[placeholder]nortif.label.name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-user"></i> <span data-i18n="nortif.label.account"></span></label>
+    <input type="text" id="node-input-account" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-what"><i class="fa fa-list"></i> <span data-i18n="nortif.label.what"></span></label>
+    <select id="node-input-what">
+      <option value="state" data-i18n="nortif.editor.whatState"></option>
+      <option value="device" data-i18n="nortif.editor.whatDevice"></option>
+      <option value="devices" data-i18n="nortif.editor.whatDevices"></option>
+      <option value="station" data-i18n="nortif.editor.whatStation"></option>
+      <option value="stations" data-i18n="nortif.editor.whatStations"></option>
+      <option value="me" data-i18n="nortif.editor.whatMe"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-station"><i class="fa fa-home"></i> <span data-i18n="nortif.label.station"></span></label>
+    <select id="node-input-station" style="width: 60%"></select>
+    <a id="nortif-picker-refresh" class="red-ui-button" href="#"><i class="fa fa-refresh"></i></a>
+  </div>
+  <div class="form-row">
+    <label for="node-input-device"><i class="fa fa-cube"></i> <span data-i18n="nortif.label.drive"></span></label>
+    <select id="node-input-device" style="width: 70%"></select>
+  </div>
+  <div class="form-row form-tips" id="nortif-picker-message" style="display: none"></div>
+</script>

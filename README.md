@@ -4,12 +4,12 @@ Monitor and move your antenna rotators from [Node-RED](https://nodered.org) thro
 
 `@nortif/node-red` adds four nodes to the Node-RED palette:
 
-| Node | What it does |
-|---|---|
-| **nortif-account** | Your Nortif Control connection: an API token and the API address. Shared by the other nodes. |
-| **nortif-state** | Sends a message when a rotator moves, stops, reports a fault, or its Drive goes online or offline. |
-| **nortif-rotate** | Moves a rotator to an azimuth (and elevation), stops it, goes to a preset or clears a fault. |
-| **nortif-get** | Reads a station or a Drive: its details and its current state. |
+| Node               | What it does                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| **nortif-account** | Your Nortif Control connection: an API token and the API address. Shared by the other nodes.       |
+| **nortif-state**   | Sends a message when a rotator moves, stops, reports a fault, or its Drive goes online or offline. |
+| **nortif-rotate**  | Moves a rotator to an azimuth (and elevation), stops it, goes to a preset or clears a fault.       |
+| **nortif-get**     | Reads a station or a Drive: its details and its current state.                                     |
 
 > Status: in development (v0.1). Not published on npm yet.
 
@@ -27,16 +27,55 @@ Requires Node-RED 3.1 or later and Node.js 18 or later.
 
 ## Get started
 
-1. In Nortif Control, open **Account → API tokens** and create a token. Choose **Read** to monitor only, or **Control** to also move rotators. You can limit it to some stations.
+1. In Nortif Control, open **Account → API tokens** and create a token. Choose **Read only** to monitor, or **Read and control** to also move rotators. You can limit it to some stations.
 2. In Node-RED, drag a **nortif-state** node into a flow and open it. Next to **Account**, click the pencil, paste the token and click **Add**.
 3. Choose the station, the Drive and the rotator. Deploy.
 4. Import a ready-made flow: **Menu → Import → Examples → @nortif/node-red**.
 
 The user guide is at [docs.nortif.com](https://docs.nortif.com).
 
+## Messages
+
+**nortif-rotate** takes `msg.payload`:
+
+| Payload                             | Does                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| `120`                               | turns to azimuth 120°                                                           |
+| `{"azimuth": 120, "elevation": 30}` | moves azimuth and elevation together (choose the elevation rotator in the node) |
+| `"stop"`                            | stops at once                                                                   |
+| `{"preset": "P1"}`                  | goes to a preset of the Drive                                                   |
+| `{"command": "clear_fault"}`        | clears a stall, over-current or frozen fault                                    |
+
+Output 1 sends the command as Nortif Control accepted it (`status: "sent"`); output 2 sends it again each time its status changes (`accepted`, `done`, or `rejected`, `failed`, `expired` with a `code`).
+
+**nortif-state** sends, for each change:
+
+```json
+{
+  "device_id": "…",
+  "ch": 1,
+  "online": true,
+  "state": "moving_cw",
+  "moving": true,
+  "fault": false,
+  "position_deg": 101.5,
+  "target_deg": 180
+}
+```
+
+## Examples
+
+**Menu → Import → Examples → @nortif/node-red**:
+
+- **Position and go-to dashboard:** a gauge with the azimuth, a box to send an azimuth and a Stop button. Needs [@flowfuse/node-red-dashboard](https://flows.nodered.org/node/@flowfuse/node-red-dashboard).
+- **Follow a heading:** sends the azimuth another flow computes (tracking, direction finding).
+- **Stop on high wind:** stops the rotator when your weather station reports more than 60 km/h.
+
+The examples share one account node: importing a second example reuses it.
+
 ## Limits
 
-Nortif Control allows each token 120 requests and 60 commands per minute and 2 live connections. The nodes share one live connection per station and send only the latest move, so a flow that sends many moves stays inside the limits.
+Nortif Control allows each token 120 requests and 60 commands per minute and 2 live connections. The nodes share one live connection per station and token, and send only the latest move (at most one every 2 s by default), so a flow that sends many moves stays inside the limits.
 
 ## Development
 

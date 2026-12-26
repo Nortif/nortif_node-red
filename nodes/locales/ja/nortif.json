@@ -1,0 +1,77 @@
+{
+  "nortif": {
+    "label": {
+      "name": "名前",
+      "token": "API トークン",
+      "url": "API アドレス",
+      "account": "アカウント",
+      "station": "ステーション",
+      "drive": "Drive",
+      "rotator": "ローテーター",
+      "send": "送信",
+      "deadband": "不感帯",
+      "topic": "トピック",
+      "azimuth": "方位角",
+      "elevation": "仰角",
+      "interval": "最小間隔",
+      "deadline": "期限",
+      "what": "読み取り"
+    },
+    "editor": {
+      "chooseAccount": "先にアカウントを選択してください",
+      "offline": "オフライン",
+      "fromMessage": "メッセージから",
+      "checking": "確認中…",
+      "signedInAs": "__who__ として接続しました",
+      "tokenTip": "Nortif Control(アカウント → API トークン)でトークンを作成します。監視だけなら「閲覧のみ」、ローテーターも動かすなら「閲覧と操作」を選びます。",
+      "tokensPage": "API トークンを開く",
+      "check": "確認",
+      "rotator1": "ローテーター 1",
+      "rotator2": "ローテーター 2",
+      "rotatorBoth": "両方",
+      "sendChanges": "変化のみ",
+      "sendAll": "すべての更新",
+      "none": "なし",
+      "outputSent": "送信したコマンド",
+      "outputProgress": "コマンドの進行状況",
+      "whatState": "Drive の状態",
+      "whatDevice": "Drive の詳細",
+      "whatDevices": "ステーションの Drive",
+      "whatStation": "ステーション",
+      "whatStations": "すべてのステーション",
+      "whatMe": "アカウント"
+    },
+    "status": {
+      "live": "接続済み",
+      "connecting": "接続中",
+      "rateLimited": "リクエストが多すぎます。待機中",
+      "unreachable": "Nortif Control に接続できません",
+      "unauthorized": "トークンが拒否されました",
+      "forbidden": "このトークンでは許可されていません",
+      "notFound": "ステーションが見つかりません",
+      "offline": "Drive オフライン",
+      "removed": "Drive はステーションから削除されました",
+      "done": "完了",
+      "stopping": "停止中"
+    },
+    "error": {
+      "unauthorized": "Nortif Control がトークンを拒否しました。トークンが誤っているか、期限切れか、取り消されています",
+      "forbidden": "このトークンでは実行できません。範囲(ローテーターを動かすには「閲覧と操作」)とステーションを確認してください",
+      "rateLimited": "このトークンのリクエストが多すぎます。しばらくしてから再試行してください",
+      "deviceOffline": "Drive がオフラインです",
+      "unreachable": "Nortif Control に接続できません",
+      "noToken": "API トークンがありません。アカウントノードを開いてトークンを貼り付けてください",
+      "noAccount": "アカウントを選択してください",
+      "noDrive": "ステーションと Drive を選択してください",
+      "noStation": "ステーションを選択するか、msg.station_id を送信してください",
+      "badPayload": "msg.payload は方位角、{azimuth, elevation}、\"stop\"、{preset}、{command: \"clear_fault\"} のいずれかにしてください",
+      "badPreset": "プリセット ID は 1〜16 文字にしてください",
+      "noElevation": "このノードには仰角ローテーターがありません。ノードで選択するか、方位角だけを送信してください",
+      "badElevation": "仰角は 0〜180° にしてください",
+      "badWhat": "不明な msg.what です。state、device、devices、station、stations、me のいずれかを使用してください"
+    },
+    "warn": {
+      "expired": "__az__° への移動は期限内に送信できなかったため破棄されました"
+    }
+  }
+}

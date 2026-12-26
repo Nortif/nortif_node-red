@@ -1,0 +1,110 @@
+<script type="text/html" data-help-name="nortif-account">
+  <p>Tu conexión con Nortif Control. La usan los demás nodos de Nortif.</p>
+  <h3>Propiedades</h3>
+  <dl class="message-properties">
+    <dt>Token de API <span class="property-type">string</span></dt>
+    <dd>Un token de API personal de Nortif Control (<b>Cuenta → Tokens de API</b>). Elige <b>Solo lectura</b> para
+      supervisar, o <b>Lectura y control</b> para mover también los rotores. Node-RED lo guarda con sus credenciales
+      cifradas, nunca en el flujo.</dd>
+    <dt>Dirección de la API <span class="property-type">string</span></dt>
+    <dd>Deja <code>https://api.nortif.com</code> salvo que el soporte de Nortif te indique otra dirección.</dd>
+  </dl>
+  <h3>Detalles</h3>
+  <p><b>Comprobar</b> muestra el nombre y el indicativo de la cuenta del token.</p>
+  <p>Todos los nodos que usan esta cuenta comparten una conexión en directo por estación. Nortif Control permite a
+    cada token 120 solicitudes y 60 comandos por minuto, y 2 conexiones en directo.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-state">
+  <p>Envía un mensaje cuando un rotor se mueve, se detiene o informa de un fallo, o cuando su Drive se conecta o se
+    desconecta.</p>
+  <h3>Salidas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>
+      <ul>
+        <li><code>device_id</code>: el Drive</li>
+        <li><code>ch</code>: el rotor, 1 o 2</li>
+        <li><code>online</code>: el Drive está conectado a Nortif Control</li>
+        <li><code>state</code>: <code>idle</code>, <code>moving_cw</code>, <code>moving_ccw</code>, <code>stopping</code> o <code>fault</code></li>
+        <li><code>moving</code>, <code>fault</code>: <code>true</code> o <code>false</code></li>
+        <li><code>position_deg</code>: hacia dónde apunta el rotor (acimut, o elevación en un rotor de elevación)</li>
+        <li><code>target_deg</code>: hacia dónde va mientras se mueve; si no, <code>null</code></li>
+      </ul>
+    </dd>
+    <dt>telemetry <span class="property-type">object</span></dt>
+    <dd>El último informe completo del Drive, como en la API de Nortif Control.</dd>
+    <dt>topic <span class="property-type">string</span></dt>
+    <dd>La propiedad Topic, o <code>nortif/&lt;drive&gt;/&lt;rotor&gt;</code>.</dd>
+  </dl>
+  <h3>Detalles</h3>
+  <p>Con <b>Solo cambios</b>, sale un mensaje cuando cambian el estado, el objetivo o la conexión del Drive, o cuando
+    la posición se mueve al menos la <b>Banda muerta</b>. Con <b>Cada actualización</b>, cada informe del Drive envía
+    un mensaje. El nodo envía el estado actual en cuanto se conecta.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-rotate">
+  <p>Mueve un rotor, lo para, va a un preset o borra un fallo. El token necesita el alcance
+    <b>Lectura y control</b>.</p>
+  <h3>Entradas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number | object | string</span></dt>
+    <dd>
+      <ul>
+        <li><code>120</code>: girar al acimut 120°</li>
+        <li><code>{"azimuth": 120, "elevation": 30}</code>: mover acimut y elevación a la vez (elige el rotor de
+          elevación en el nodo)</li>
+        <li><code>"stop"</code> o <code>{"command": "stop"}</code>: parar de inmediato</li>
+        <li><code>{"preset": "P1"}</code>: ir a un preset del Drive</li>
+        <li><code>{"command": "clear_fault"}</code>: borrar un fallo de bloqueo, sobrecorriente o congelación</li>
+      </ul>
+    </dd>
+  </dl>
+  <h3>Salidas</h3>
+  <ol class="node-ports">
+    <li>Comando enviado
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>El comando tal como lo aceptó Nortif Control: <code>id</code>, <code>name</code>, <code>args</code>,
+          <code>status</code> (<code>sent</code>).</dd>
+      </dl>
+    </li>
+    <li>Progreso del comando
+      <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt>
+        <dd>El mismo comando cada vez que cambia su <code>status</code>: <code>accepted</code>, después
+          <code>done</code>, o <code>rejected</code>, <code>failed</code>, <code>expired</code> con un
+          <code>code</code>.</dd>
+      </dl>
+    </li>
+  </ol>
+  <h3>Detalles</h3>
+  <p>El nodo envía solo el último movimiento, como mucho uno cada <b>Intervalo mínimo</b>, así un flujo puede enviar
+    un acimut nuevo cada segundo sin llegar al límite de 60 comandos por minuto. Un movimiento más cercano que la
+    <b>Banda muerta</b> al anterior no se vuelve a enviar. Un movimiento que no se puede enviar dentro de su
+    <b>Plazo</b> se descarta; nunca se envía tarde. Parar siempre va primero.</p>
+  <p>Un acimut fuera de 0–360° se toma como la misma dirección: <code>-10</code> es 350°.</p>
+  <p>Los errores van a un nodo <i>catch</i>.</p>
+</script>
+
+<script type="text/html" data-help-name="nortif-get">
+  <p>Lee de Nortif Control cuando llega un mensaje.</p>
+  <h3>Entradas</h3>
+  <dl class="message-properties">
+    <dt class="optional">what <span class="property-type">string</span></dt>
+    <dd>En lugar de la propiedad <b>Leer</b>: <code>state</code>, <code>device</code>, <code>devices</code>,
+      <code>station</code>, <code>stations</code> o <code>me</code>.</dd>
+    <dt class="optional">station_id <span class="property-type">string</span></dt>
+    <dd>En lugar de la estación elegida en el nodo.</dd>
+    <dt class="optional">device_id <span class="property-type">string</span></dt>
+    <dd>En lugar del Drive elegido en el nodo.</dd>
+  </dl>
+  <h3>Salidas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object | array</span></dt>
+    <dd>La respuesta de la API de Nortif Control: el estado o los detalles del Drive, los Drives de la estación, la
+      estación, todas las estaciones del token o la cuenta.</dd>
+  </dl>
+  <h3>Detalles</h3>
+  <p>Para seguir un rotor, usa <b>nortif state</b>: recibe los cambios en directo y no gasta solicitudes.</p>
+</script>
