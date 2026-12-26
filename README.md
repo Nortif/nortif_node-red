@@ -27,7 +27,7 @@ Requires Node-RED 3.1 or later and Node.js 18 or later.
 
 ## Get started
 
-1. In Nortif Control, open **Account → API tokens** and create a token. Choose **Read only** to monitor, or **Read and control** to also move rotators. You can limit it to some stations.
+1. In Nortif Control, open **Settings → API** and create a token. Choose **Read only** to monitor, or **Read and control** to also move rotators. You can limit it to some stations.
 2. In Node-RED, drag a **nortif-state** node into a flow and open it. Next to **Account**, click the pencil, paste the token and click **Add**.
 3. Choose the station, the Drive and the rotator. Deploy.
 4. Import a ready-made flow: **Menu → Import → Examples → @nortif/node-red**.

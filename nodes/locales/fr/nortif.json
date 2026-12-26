@@ -23,7 +23,7 @@
       "fromMessage": "Depuis le message",
       "checking": "Vérification…",
       "signedInAs": "Connecté en tant que __who__",
-      "tokenTip": "Créez un jeton dans Nortif Control (Compte → Jetons d’API) : Lecture seule pour surveiller, Lecture et commande pour aussi déplacer les rotors.",
+      "tokenTip": "Créez un jeton dans Nortif Control (Paramètres → API) : Lecture seule pour surveiller, Lecture et commande pour aussi déplacer les rotors.",
       "tokensPage": "Ouvrir les jetons d’API",
       "check": "Vérifier",
       "rotator1": "Rotor 1",

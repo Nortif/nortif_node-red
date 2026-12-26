@@ -23,7 +23,7 @@
       "fromMessage": "Aus der Nachricht",
       "checking": "Wird geprüft…",
       "signedInAs": "Verbunden als __who__",
-      "tokenTip": "Erstellen Sie einen Token in Nortif Control (Konto → API-Tokens): Nur lesen zum Überwachen, Lesen und steuern, um auch Rotoren zu bewegen.",
+      "tokenTip": "Erstellen Sie einen Token in Nortif Control (Einstellungen → API): Nur lesen zum Überwachen, Lesen und steuern, um auch Rotoren zu bewegen.",
       "tokensPage": "API-Tokens öffnen",
       "check": "Prüfen",
       "rotator1": "Rotor 1",

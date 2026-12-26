@@ -23,7 +23,7 @@
       "fromMessage": "メッセージから",
       "checking": "確認中…",
       "signedInAs": "__who__ として接続しました",
-      "tokenTip": "Nortif Control(アカウント → API トークン)でトークンを作成します。監視だけなら「閲覧のみ」、ローテーターも動かすなら「閲覧と操作」を選びます。",
+      "tokenTip": "Nortif Control(設定 → API)でトークンを作成します。監視だけなら「閲覧のみ」、ローテーターも動かすなら「閲覧と操作」を選びます。",
       "tokensPage": "API トークンを開く",
       "check": "確認",
       "rotator1": "ローテーター 1",

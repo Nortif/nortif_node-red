@@ -23,7 +23,7 @@
       "fromMessage": "From the message",
       "checking": "Checking…",
       "signedInAs": "Connected as __who__",
-      "tokenTip": "Create a token in Nortif Control (Account → API tokens): Read only to monitor, Read and control to also move rotators.",
+      "tokenTip": "Create a token in Nortif Control (Settings → API): Read only to monitor, Read and control to also move rotators.",
       "tokensPage": "Open API tokens",
       "check": "Check",
       "rotator1": "Rotator 1",
