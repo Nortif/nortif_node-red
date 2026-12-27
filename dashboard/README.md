@@ -45,6 +45,8 @@ Elevation widget settings:
 
 The widgets follow the dashboard's light or dark theme. Their cardinal points and notes are in the language of the Node-RED runtime.
 
+Ready-made flow: **Menu → Import → Examples → @nortif/node-red-dashboard-2-rotator → Antenna on a polar globe** (both widgets, a Stop button, nortif get, nortif state and nortif rotate on the dashboard page `/dashboard/antenna`).
+
 The user guide is at [docs.nortif.com](https://docs.nortif.com).
 
 ## Development

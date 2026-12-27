@@ -13,8 +13,15 @@
       @pointercancel="cancel"
     >
       <!-- Nortif Control's ElevationArc: a quarter circle to the zenith, or a half circle over the top -->
-      <path class="nt-el__ring" :d="arc" />
-      <line class="nt-el__horizon" :x1="half ? geo.cx - geo.r : geo.cx" :y1="geo.cy" :x2="geo.cx + geo.r" :y2="geo.cy" />
+      <path class="nt-el__ring" :d="arc" :style="{ strokeWidth: 1.5 * k }" />
+      <line
+        class="nt-el__horizon"
+        :x1="half ? geo.cx - geo.r : geo.cx"
+        :y1="geo.cy"
+        :x2="geo.cx + geo.r"
+        :y2="geo.cy"
+        :style="{ strokeWidth: k }"
+      />
       <line
         v-for="t in ticks"
         :key="t.d"
@@ -23,14 +30,16 @@
         :y1="t.y1"
         :x2="t.x2"
         :y2="t.y2"
+        :style="{ strokeWidth: (t.major ? 2 : 1) * k }"
       />
-      <line v-if="target !== null" class="nt-el__target" v-bind="ray(target)" />
+      <line v-if="target !== null" class="nt-el__target" v-bind="ray(target)" :style="dash(2, 6, 4)" />
       <line
         v-if="elevation !== null"
         :class="['nt-el__antenna', { 'nt-el__antenna--estimated': offline }]"
         v-bind="ray(elevation)"
+        :style="offline ? dash(2, 6, 4) : { strokeWidth: 3 * k }"
       />
-      <circle class="nt-el__hub" :cx="geo.cx" :cy="geo.cy" r="4" />
+      <circle class="nt-el__hub" :cx="geo.cx" :cy="geo.cy" :r="4 * k" />
     </svg>
     <div v-if="note" class="nt-el__note">{{ note }}</div>
   </div>
@@ -53,7 +62,7 @@ export default {
     state: { type: Object, default: () => ({ enabled: false, visible: false }) },
   },
   data() {
-    return { view: empty(), picked: null, dragging: false, dark: false };
+    return { view: empty(), picked: null, dragging: false, dark: false, scale: null };
   },
   computed: {
     texts() {
@@ -89,6 +98,13 @@ export default {
         out.push({ d, major, x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2) });
       }
       return out;
+    },
+    /**
+     * Drawing units per screen pixel: strokes, dashes and the hub keep Control's on-screen sizes however large the
+     * dashboard cell is (the drawing itself scales with the cell).
+     */
+    k() {
+      return this.scale ? 1 / this.scale : 1;
     },
     offline() {
       return this.view.rotator?.online === false;
@@ -128,9 +144,17 @@ export default {
   },
   mounted() {
     this.readTheme();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resize = new ResizeObserver(([e]) => {
+        const r = e?.contentRect;
+        this.scale = r && r.width > 0 && r.height > 0 ? Math.min(r.width / this.geo.W, r.height / this.geo.H) : null;
+      });
+      this.resize.observe(this.$refs.svg);
+    }
     this.clock = setInterval(() => this.readTheme(), 60_000);
   },
   unmounted() {
+    this.resize?.disconnect();
     clearInterval(this.clock);
   },
   methods: {
@@ -149,6 +173,10 @@ export default {
       const css = getComputedStyle(el);
       const bg = css.getPropertyValue('--v-theme-group-background') || css.getPropertyValue('--v-theme-surface');
       this.dark = bg ? isDark(bg) : false;
+    },
+    /** A dashed stroke of `w` screen pixels with dashes and gaps of `on` and `off` pixels. */
+    dash(w, on, off) {
+      return { strokeWidth: w * this.k, strokeDasharray: `${on * this.k} ${off * this.k}` };
     },
     /** A line from the hub to the ring at elevation `deg`. */
     ray(deg) {
@@ -226,33 +254,22 @@ export default {
 .nt-el__ring {
   fill: none;
   stroke: var(--nt-el-ring);
-  stroke-width: 1.5;
 }
 .nt-el__horizon {
   stroke: var(--nt-el-ring);
-  stroke-width: 1;
 }
 .nt-el__tick {
   stroke: var(--nt-el-ring);
-  stroke-width: 1;
-}
-.nt-el__tick--major {
-  stroke-width: 2;
 }
 .nt-el__target {
   stroke: var(--nt-el-target);
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
 }
 .nt-el__antenna {
   stroke: var(--nt-el-primary);
-  stroke-width: 3;
   stroke-linecap: round;
 }
 .nt-el__antenna--estimated {
   stroke: var(--nt-el-muted);
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
 }
 .nt-el__hub {
   fill: var(--nt-el-text);
