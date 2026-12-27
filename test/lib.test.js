@@ -68,6 +68,39 @@ describe('Shaper', () => {
     assert.equal(s.requestMove({ az: 0.2 }, S), 'merged');
   });
 
+  it('sends an elevation alone', () => {
+    const s = new Shaper();
+    assert.equal(s.requestMove({ el: 30 }, 0), 'queued');
+    const r = s.poll(0);
+    assert.equal(r.kind, 'send');
+    assert.deepEqual(r.kind === 'send' && r.action.kind === 'rotate' && r.action.target, { el: 30 });
+  });
+
+  it('merges a waiting move axis by axis: an azimuth then an elevation go out together', () => {
+    const s = new Shaper({ minIntervalMs: 2 * S });
+    s.requestMove({ az: 10 }, 0);
+    s.poll(0);
+    s.requestMove({ az: 120 }, 100);
+    s.requestMove({ el: 30 }, 200);
+    assert.equal(s.poll(1000).kind, 'idle');
+    const r = s.poll(2 * S);
+    assert.deepEqual(r.kind === 'send' && r.action.kind === 'rotate' && r.action.target, { az: 120, el: 30 });
+    // A later azimuth replaces only the azimuth of a waiting move.
+    s.requestMove({ az: 200, el: 40 }, 2100);
+    s.requestMove({ az: 210 }, 2200);
+    const r2 = s.poll(4 * S);
+    assert.deepEqual(r2.kind === 'send' && r2.action.kind === 'rotate' && r2.action.target, { az: 210, el: 40 });
+  });
+
+  it('applies the deadband to the axes a target names', () => {
+    const s = new Shaper();
+    s.requestMove({ az: 120, el: 30 }, 0);
+    s.poll(0);
+    assert.equal(s.requestMove({ el: 30.4 }, S), 'merged');
+    assert.equal(s.requestMove({ az: 120.5 }, S), 'merged');
+    assert.equal(s.requestMove({ el: 35 }, S), 'queued');
+  });
+
   it('keeps one move per interval and sends the latest', () => {
     const s = new Shaper({ minIntervalMs: 2 * S });
     s.requestMove({ az: 10 }, 0);

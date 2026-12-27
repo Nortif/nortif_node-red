@@ -52,7 +52,8 @@
       "offline": "Drive オフライン",
       "removed": "Drive はステーションから削除されました",
       "done": "完了",
-      "stopping": "停止中"
+      "stopping": "停止中",
+      "toElevation": "→ 仰角 __el__°"
     },
     "error": {
       "unauthorized": "Nortif Control がトークンを拒否しました。トークンが誤っているか、期限切れか、取り消されています",
@@ -71,7 +72,7 @@
       "badWhat": "不明な msg.what です。state、device、devices、station、stations、me のいずれかを使用してください"
     },
     "warn": {
-      "expired": "__az__° への移動は期限内に送信できなかったため破棄されました"
+      "expired": "__target__ への移動は期限内に送信できなかったため破棄されました"
     }
   }
 }

@@ -46,9 +46,12 @@ To show the antenna on a polar globe, an azimuth rose or an elevation gauge in [
 | ----------------------------------- | ------------------------------------------------------------------------------- |
 | `120`                               | turns to azimuth 120°                                                           |
 | `{"azimuth": 120, "elevation": 30}` | moves azimuth and elevation together (choose the elevation rotator in the node) |
+| `{"elevation": 30}`                 | moves only the elevation rotator                                                |
 | `"stop"`                            | stops at once                                                                   |
 | `{"preset": "P1"}`                  | goes to a preset of the Drive                                                   |
 | `{"command": "clear_fault"}`        | clears a stall, over-current or frozen fault                                    |
+
+An azimuth and an elevation sent within the minimum interval go out as one move.
 
 Output 1 sends the command as Nortif Control accepted it (`status: "sent"`); output 2 sends it again each time its status changes (`accepted`, `done`, or `rejected`, `failed`, `expired` with a `code`).
 

@@ -198,6 +198,39 @@ describe('Nortif nodes in Node-RED', () => {
     });
   });
 
+  it('nortif-rotate moves the elevation alone', async () => {
+    await load([
+      rotateNode({ elevationChannel: '2' }),
+      { id: 'sent', type: 'helper' },
+      { id: 'progress', type: 'helper' },
+    ]);
+    helper.getNode('rot').receive({ payload: { elevation: 30 } });
+    await waitFor(() => fake.state.commands.length === 1);
+    assert.deepEqual(fake.state.commands[0].body.args, { ch: 2, deg: 30 });
+  });
+
+  it('nortif-rotate joins an azimuth and an elevation picked within the interval into one move', async () => {
+    await load([
+      rotateNode({ elevationChannel: '2', interval: 2 }),
+      { id: 'sent', type: 'helper' },
+      { id: 'progress', type: 'helper' },
+    ]);
+    const rot = helper.getNode('rot');
+    rot.receive({ payload: 10 });
+    await waitFor(() => fake.state.commands.length === 1);
+    rot.receive({ payload: 120 });
+    rot.receive({ payload: { el: 30 } });
+    await sleep(300);
+    assert.equal(fake.state.commands.length, 1, 'the interval holds the second move');
+    await waitFor(() => fake.state.commands.length === 2, 4000);
+    assert.deepEqual(fake.state.commands[1].body.args, {
+      targets: [
+        { ch: 1, deg: 120 },
+        { ch: 2, deg: 30 },
+      ],
+    });
+  });
+
   it('nortif-rotate sends stop first and drops the waiting move', async () => {
     await load([rotateNode({ interval: 5 }), { id: 'sent', type: 'helper' }, { id: 'progress', type: 'helper' }]);
     const rot = helper.getNode('rot');
@@ -229,7 +262,8 @@ describe('Nortif nodes in Node-RED', () => {
     rot.on('call:error', (/** @type {any} */ call) => errors.push(call.args[0]));
     rot.receive({ payload: 'north' });
     rot.receive({ payload: { azimuth: 10, elevation: 20 } });
-    await waitFor(() => errors.length === 2);
+    rot.receive({ payload: { elevation: 20 } });
+    await waitFor(() => errors.length === 3);
     assert.equal(fake.state.commands.length, 0);
   });
 

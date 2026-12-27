@@ -49,6 +49,7 @@
       <ul>
         <li><code>120</code>: 方位角 120° へ回転</li>
         <li><code>{"azimuth": 120, "elevation": 30}</code>: 方位角と仰角を同時に移動(ノードで仰角ローテーターを選択)</li>
+        <li><code>{"elevation": 30}</code>: 仰角ローテーターだけを移動。<i>最小間隔</i>内に送られた方位角と仰角は1回の移動として送信されます。</li>
         <li><code>"stop"</code> または <code>{"command": "stop"}</code>: すぐに停止</li>
         <li><code>{"preset": "P1"}</code>: Drive のプリセットへ移動</li>
         <li><code>{"command": "clear_fault"}</code>: ストール、過電流、固着の故障を解除</li>

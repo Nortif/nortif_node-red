@@ -52,7 +52,8 @@
       "offline": "Drive offline",
       "removed": "Drive removido da estação",
       "done": "concluído",
-      "stopping": "a parar"
+      "stopping": "a parar",
+      "toElevation": "→ elevação __el__°"
     },
     "error": {
       "unauthorized": "O Nortif Control recusou o token: está errado, expirou ou foi revogado",
@@ -71,7 +72,7 @@
       "badWhat": "msg.what desconhecido: usar state, device, devices, station, stations ou me"
     },
     "warn": {
-      "expired": "Um movimento para __az__° foi descartado: não foi possível enviá-lo antes do prazo"
+      "expired": "Um movimento para __target__ foi descartado: não foi possível enviá-lo antes do prazo"
     }
   }
 }

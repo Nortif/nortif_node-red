@@ -52,7 +52,8 @@
       "offline": "Drive sin conexión",
       "removed": "Drive quitado de la estación",
       "done": "hecho",
-      "stopping": "parando"
+      "stopping": "parando",
+      "toElevation": "→ elevación __el__°"
     },
     "error": {
       "unauthorized": "Nortif Control rechazó el token: es incorrecto, ha caducado o fue revocado",
@@ -71,7 +72,7 @@
       "badWhat": "msg.what desconocido: usa state, device, devices, station, stations o me"
     },
     "warn": {
-      "expired": "Se descartó un movimiento a __az__°: no se pudo enviar antes de su plazo"
+      "expired": "Se descartó un movimiento a __target__: no se pudo enviar antes de su plazo"
     }
   }
 }

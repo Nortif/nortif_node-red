@@ -52,7 +52,8 @@
       "offline": "Drive hors ligne",
       "removed": "Drive retiré de la station",
       "done": "terminé",
-      "stopping": "arrêt"
+      "stopping": "arrêt",
+      "toElevation": "→ élévation __el__°"
     },
     "error": {
       "unauthorized": "Nortif Control a refusé le jeton : il est incorrect, expiré ou révoqué",
@@ -71,7 +72,7 @@
       "badWhat": "msg.what inconnu : utilisez state, device, devices, station, stations ou me"
     },
     "warn": {
-      "expired": "Un déplacement vers __az__° a été abandonné : il n’a pas pu être envoyé avant son délai"
+      "expired": "Un déplacement vers __target__ a été abandonné : il n’a pas pu être envoyé avant son délai"
     }
   }
 }

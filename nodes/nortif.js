@@ -312,7 +312,7 @@ module.exports = (RED) => {
   /**
    * What a message asks nortif-rotate to do.
    * @param {any} payload
-   * @returns {{ kind: 'move', az: number, el?: number } | { kind: 'stop' } | { kind: 'preset', preset: string }
+   * @returns {{ kind: 'move', az?: number, el?: number } | { kind: 'stop' } | { kind: 'preset', preset: string }
    *   | { kind: 'clear_fault' } | { kind: 'invalid', reason: string }}
    */
   function parseRotate(payload) {
@@ -337,10 +337,15 @@ module.exports = (RED) => {
       if (command === undefined || command === 'rotate' || command === 'move') {
         const az = payload.azimuth ?? payload.az;
         const el = payload.elevation ?? payload.el;
-        if (az === undefined || az === null || az === '') return { kind: 'invalid', reason: t('error.badPayload') };
-        return el === undefined || el === null || el === ''
-          ? { kind: 'move', az: Number(az) }
-          : { kind: 'move', az: Number(az), el: Number(el) };
+        const hasAz = !(az === undefined || az === null || az === '');
+        const hasEl = !(el === undefined || el === null || el === '');
+        if (!hasAz && !hasEl) return { kind: 'invalid', reason: t('error.badPayload') };
+        // An elevation alone moves only the elevation rotator (the dashboard elevation gauge sends it).
+        return {
+          kind: 'move',
+          ...(hasAz ? { az: Number(az) } : {}),
+          ...(hasEl ? { el: Number(el) } : {}),
+        };
       }
     }
     return { kind: 'invalid', reason: t('error.badPayload') };
@@ -420,14 +425,22 @@ module.exports = (RED) => {
       if (sent.size > 50) sent.delete(sent.keys().next().value);
     }
 
-    /** Position of the rotator from the live stream, for the shaper's deadband. */
+    /** Position of the rotator from the live stream, for the shaper's deadband: the axes that are known. */
     function position() {
       const telemetry = stream.drive(deviceId)?.telemetry;
       const az = rotatorOf(telemetry, azCh)?.position_deg;
-      if (typeof az !== 'number') return undefined;
-      if (elCh === null) return { az };
-      const el = rotatorOf(telemetry, elCh)?.position_deg;
-      return typeof el === 'number' ? { az, el } : undefined;
+      const el = elCh === null ? undefined : rotatorOf(telemetry, elCh)?.position_deg;
+      /** @type {import('../lib/shaper').Target} */
+      const p = {};
+      if (typeof az === 'number') p.az = az;
+      if (typeof el === 'number') p.el = el;
+      return p.az === undefined && p.el === undefined ? undefined : p;
+    }
+
+    /** Status text of a move: `→ 120°`, `→ 120° / 30°`, or the elevation alone. @param {import('../lib/shaper').Target} target */
+    function moveText(target) {
+      if (target.az === undefined) return t('status.toElevation', { el: target.el });
+      return target.el === undefined ? `→ ${target.az}°` : `→ ${target.az}° / ${target.el}°`;
     }
 
     /**
@@ -455,7 +468,7 @@ module.exports = (RED) => {
       const now = Date.now();
       const r = shaper.poll(now);
       if (r.kind === 'expired') {
-        node.warn(t('warn.expired', { az: r.target.az }));
+        node.warn(t('warn.expired', { target: moveText(r.target).replace(/^→ /, '') }));
         schedule();
         return;
       }
@@ -468,8 +481,13 @@ module.exports = (RED) => {
       let command;
       if (action.kind === 'stop') {
         command = { name: 'stop', args: elCh === null ? { ch: azCh } : {} };
-      } else if (action.target.el === undefined || elCh === null) {
-        command = { name: 'rotate', args: { ch: azCh, deg: action.target.az }, expires_in_s: action.expiresInS };
+      } else if (action.target.az === undefined || elCh === null || action.target.el === undefined) {
+        // One axis: the azimuth, or the elevation alone (only queued when the node has an elevation rotator).
+        const one =
+          action.target.az === undefined
+            ? { ch: /** @type {1|2} */ (elCh), deg: /** @type {number} */ (action.target.el) }
+            : { ch: azCh, deg: action.target.az };
+        command = { name: 'rotate', args: one, expires_in_s: action.expiresInS };
       } else {
         command = {
           name: 'rotate',
@@ -485,8 +503,7 @@ module.exports = (RED) => {
       sending = true;
       try {
         if (action.kind === 'rotate') {
-          const el = action.target.el === undefined ? '' : ` / ${action.target.el}°`;
-          node.status({ fill: 'blue', shape: 'dot', text: `→ ${action.target.az}°${el}` });
+          node.status({ fill: 'blue', shape: 'dot', text: moveText(action.target) });
         } else {
           node.status({ fill: 'blue', shape: 'dot', text: t('status.stopping') });
         }
@@ -518,7 +535,10 @@ module.exports = (RED) => {
           return;
         }
         if (req.kind === 'move') {
-          if (!Number.isFinite(req.az) || (req.el !== undefined && !Number.isFinite(req.el))) {
+          if (
+            (req.az !== undefined && !Number.isFinite(req.az)) ||
+            (req.el !== undefined && !Number.isFinite(req.el))
+          ) {
             done(new Error(t('error.badPayload')));
             return;
           }
@@ -530,9 +550,11 @@ module.exports = (RED) => {
             done(new Error(t('error.badElevation')));
             return;
           }
+          /** @type {import('../lib/shaper').Target} */
+          const target = {};
           // An azimuth outside 0-360 is the same direction: -10 is 350.
-          const az = Math.round((((req.az % 360) + 360) % 360) * 100) / 100;
-          const target = req.el === undefined ? { az } : { az, el: req.el };
+          if (req.az !== undefined) target.az = Math.round((((req.az % 360) + 360) % 360) * 100) / 100;
+          if (req.el !== undefined) target.el = req.el;
           shaper.requestMove(target, Date.now(), position());
           schedule();
           done();
