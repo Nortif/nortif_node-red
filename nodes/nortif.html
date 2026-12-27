@@ -1,7 +1,8 @@
 <script type="text/javascript">
   (() => {
-    // Brand style guide, colour scale Blue 300 (dark node labels stay readable on it).
-    const NORTIF_COLOR = '#85CDFF';
+    // Node colour: brand style guide, colour scale Blue 300 (#85CDFF; dark node labels stay readable on it).
+    // It is written out in every registerType: the Flow Library reads these definitions from the source text
+    // and cannot follow a constant (test/library.test.js).
     const DEFAULT_URL = 'https://api.nortif.com';
     const TOKENS_PAGE = 'https://control.nortif.com/account/tokens';
     /** Texts of this node set (namespace of the module's catalog). */
@@ -154,7 +155,7 @@
 
     RED.nodes.registerType('nortif-state', {
       category: 'Nortif',
-      color: NORTIF_COLOR,
+      color: '#85CDFF',
       defaults: {
         name: { value: '' },
         account: { value: '', type: 'nortif-account', required: true },
@@ -181,7 +182,7 @@
 
     RED.nodes.registerType('nortif-rotate', {
       category: 'Nortif',
-      color: NORTIF_COLOR,
+      color: '#85CDFF',
       defaults: {
         name: { value: '' },
         account: { value: '', type: 'nortif-account', required: true },
@@ -214,7 +215,7 @@
 
     RED.nodes.registerType('nortif-get', {
       category: 'Nortif',
-      color: NORTIF_COLOR,
+      color: '#85CDFF',
       defaults: {
         name: { value: '' },
         account: { value: '', type: 'nortif-account', required: true },
