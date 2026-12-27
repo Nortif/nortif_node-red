@@ -4,9 +4,6 @@
 # Runs in the GitHub environment "npm": a Nortif owner approves every publish there.
 # Authentication: npm trusted publishing (OIDC, no stored token): the package trusts this repository,
 # this workflow file and the environment "npm". Needs npm 11.5.1 or later (Node 24 brings it).
-# TEMPORARY (NOR-340.06, owner 2026-12-28): npm sets a trusted publisher only on a package that exists, so the
-# first version of the widget package (tag dashboard-v0.1.0) uses a short-lived repository secret NPM_TOKEN.
-# Remove the token step, the HAS_NPM_TOKEN line and this note, and delete the secret, right after that release.
 name: Release
 
 on:
@@ -32,8 +29,6 @@ jobs:
     permissions:
       contents: read
       id-token: write # npm trusted publishing and provenance
-    env:
-      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,12 +56,6 @@ jobs:
           pnpm lint
           pnpm typecheck
           pnpm test
-
-      - name: npm token for the widget package's first version only (temporary)
-        if: env.HAS_NPM_TOKEN == 'true' && github.ref_name == 'dashboard-v0.1.0'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
 
       - name: Publish
         working-directory: ${{ env.PKG_DIR }}
