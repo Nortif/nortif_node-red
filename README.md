@@ -11,7 +11,7 @@ Monitor and move your antenna rotators from [Node-RED](https://nodered.org) thro
 | **nortif-rotate**  | Moves a rotator to an azimuth (and elevation), stops it, goes to a preset or clears a fault.       |
 | **nortif-get**     | Reads a station or a Drive: its details and its current state.                                     |
 
-> Status: v0.1, published on [npm](https://www.npmjs.com/package/@nortif/node-red) and in the [Node-RED Flow Library](https://flows.nodered.org/node/@nortif/node-red).
+> Status: v0.2, published on [npm](https://www.npmjs.com/package/@nortif/node-red) and in the [Node-RED Flow Library](https://flows.nodered.org/node/@nortif/node-red).
 
 ## Install
 

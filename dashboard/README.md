@@ -7,7 +7,7 @@ Dashboard widgets that show and turn your antenna rotators, for [Node-RED](https
 | **ui-nortif-azimuth**   | The antenna on a polar globe centred on your station, or on a rose. Click or drag to turn the antenna.    |
 | **ui-nortif-elevation** | The elevation from the horizon to the zenith, or over the top to 180°. Click or drag to move the antenna. |
 
-> Status: in development (v0.1). Not published on npm yet.
+> Status: v0.1, published on [npm](https://www.npmjs.com/package/@nortif/node-red-dashboard-2-rotator) and in the [Node-RED Flow Library](https://flows.nodered.org/node/@nortif/node-red-dashboard-2-rotator).
 
 ## Install
 
