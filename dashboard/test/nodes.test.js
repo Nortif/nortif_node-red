@@ -77,6 +77,20 @@ describe('dashboard widgets', () => {
       assert.deepEqual(out, [], 'an incoming message is not passed on');
     });
 
+    it(`${type} keeps the station position through later state messages`, async () => {
+      await helper.load([fakeGroup, nodes], flow(type, extra));
+      const reg = /** @type {any} */ (registered.get('w'));
+      const station = { payload: { id: 's', name: 'Home', latitude: 40.4, longitude: -3.7, locator: 'IN80do' } };
+      const state = { payload: { ch: 1, position_deg: 200, target_deg: 210, online: true } };
+      reg.evts.onInput(station, () => {});
+      reg.evts.onInput(state, () => {});
+      const last = saved.at(-1)[2];
+      assert.deepEqual(last.nortif, {
+        station: { latitude: 40.4, longitude: -3.7 },
+        rotator: { position: 200, target: 210, online: true },
+      });
+    });
+
     it(`${type} without a group reports it`, async () => {
       await helper.load([fakeGroup, nodes], [{ id: 'w', type, group: '', wires: [] }]);
       const node = helper.getNode('w');

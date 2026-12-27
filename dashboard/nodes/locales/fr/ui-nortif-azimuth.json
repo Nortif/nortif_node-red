@@ -1,0 +1,33 @@
+{
+  "ui-nortif-azimuth": {
+    "paletteLabel": "nortif azimuth",
+    "label": {
+      "group": "Groupe",
+      "size": "Taille",
+      "view": "Vue",
+      "bidirectional": "Antenne",
+      "bidirectionalHint": "Antenne bidirectionnelle : dessiner les deux extrémités",
+      "label": "Libellé",
+      "name": "Nom"
+    },
+    "view": {
+      "globe": "Globe polaire",
+      "rose": "Rose"
+    },
+    "widget": {
+      "azimuth": "Azimut",
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "w": "O",
+      "offline": "Drive hors ligne",
+      "noStation": "Position de la station inconnue"
+    },
+    "error": {
+      "noGroup": "Choisissez un groupe du dashboard pour ce widget."
+    },
+    "status": {
+      "noGroup": "aucun groupe"
+    }
+  }
+}

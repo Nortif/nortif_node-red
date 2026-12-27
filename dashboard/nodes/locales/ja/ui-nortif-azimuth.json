@@ -1,0 +1,33 @@
+{
+  "ui-nortif-azimuth": {
+    "paletteLabel": "nortif azimuth",
+    "label": {
+      "group": "グループ",
+      "size": "サイズ",
+      "view": "表示",
+      "bidirectional": "アンテナ",
+      "bidirectionalHint": "双方向アンテナ：両端を描画",
+      "label": "ラベル",
+      "name": "名前"
+    },
+    "view": {
+      "globe": "極地球儀",
+      "rose": "ローズ"
+    },
+    "widget": {
+      "azimuth": "方位角",
+      "n": "北",
+      "e": "東",
+      "s": "南",
+      "w": "西",
+      "offline": "Drive オフライン",
+      "noStation": "ステーションの位置が不明です"
+    },
+    "error": {
+      "noGroup": "このウィジェットのダッシュボードグループを選択してください。"
+    },
+    "status": {
+      "noGroup": "グループなし"
+    }
+  }
+}

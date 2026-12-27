@@ -2,10 +2,10 @@
 
 Dashboard widgets that show and turn your antenna rotators, for [Node-RED](https://nodered.org) with [FlowFuse Dashboard 2](https://dashboard.flowfuse.com). They work with the nodes of [@nortif/node-red](https://www.npmjs.com/package/@nortif/node-red), which talk to [Nortif Control](https://control.nortif.com).
 
-| Widget                  | What it shows                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **ui-nortif-azimuth**   | The antenna on a polar globe centred on your station, or on an azimuth rose. Click or drag to turn the antenna. |
-| **ui-nortif-elevation** | The elevation from the horizon to the zenith, or over the top to 180°. Click or drag to move the antenna.       |
+| Widget                  | What it shows                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| **ui-nortif-azimuth**   | The antenna on a polar globe centred on your station, or on a rose. Click or drag to turn the antenna.    |
+| **ui-nortif-elevation** | The elevation from the horizon to the zenith, or over the top to 180°. Click or drag to move the antenna. |
 
 > Status: in development (v0.1). Not published on npm yet.
 
@@ -25,9 +25,19 @@ Requires Node-RED 3.1 or later, Node.js 18 or later and Dashboard 2.
 
 Wire **nortif state** into a widget, and the widget into **nortif rotate**:
 
-- A widget draws the `position_deg` and `target_deg` of the **nortif state** messages it receives.
-- When you click or drag on it, it sends what you picked: the azimuth widget sends `msg.payload = 120`, the elevation widget sends `msg.payload = {"elevation": 30}`.
-- A widget never passes on the messages it receives.
+- A widget draws the `position_deg` (the antenna) and `target_deg` (the target) of the **nortif state** messages it receives. When the Drive is offline (`online: false`), it draws the antenna grey and dashed and sends nothing.
+- The polar globe needs the station's position: wire a **nortif get** node that reads the station (for example triggered once at start) into the azimuth widget as well. Without it, the widget shows the rose.
+- When you click or drag on a widget, it sends what you picked once you release: the azimuth widget sends `msg.payload = 120`, the elevation widget sends `msg.payload = {"elevation": 30}`.
+- A widget never passes on the messages it receives. It keeps the latest rotator state and station position, so a dashboard page that opens later draws them straight away.
+
+Azimuth widget settings:
+
+| Setting                   | What it does                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **View**                  | **Polar globe**: the world as seen from the station, with the night side. **Rose**: the azimuth alone. |
+| **Bidirectional antenna** | Also draws the back end of the antenna, dashed and lighter, as for a dipole.                           |
+
+The widgets follow the dashboard's light or dark theme. Their cardinal points and notes are in the language of the Node-RED runtime.
 
 The user guide is at [docs.nortif.com](https://docs.nortif.com).
 

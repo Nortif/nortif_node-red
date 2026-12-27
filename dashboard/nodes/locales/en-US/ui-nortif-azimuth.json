@@ -5,12 +5,23 @@
       "group": "Group",
       "size": "Size",
       "view": "View",
+      "bidirectional": "Antenna",
+      "bidirectionalHint": "Bidirectional antenna: draw both ends",
       "label": "Label",
       "name": "Name"
     },
     "view": {
       "globe": "Polar globe",
-      "rose": "Azimuth rose"
+      "rose": "Rose"
+    },
+    "widget": {
+      "azimuth": "Azimuth",
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "w": "W",
+      "offline": "Drive offline",
+      "noStation": "Station position unknown"
     },
     "error": {
       "noGroup": "Choose a dashboard group for this widget."

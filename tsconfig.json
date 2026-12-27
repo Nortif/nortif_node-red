@@ -15,6 +15,7 @@
     "nodes/**/*.js",
     "dashboard/nodes/**/*.js",
     "dashboard/ui/**/*.js",
+    "dashboard/ui/**/*.mjs",
     "dashboard/ui/vue-shim.d.ts"
   ]
 }

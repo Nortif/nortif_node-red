@@ -1,0 +1,19 @@
+<script type="text/html" data-help-name="ui-nortif-azimuth">
+  <p>Zeigt die Antenne eines Nortif-Rotors im Dashboard, auf einem Polarglobus mit der Station in der Mitte oder auf einer Rose. Klicken oder ziehen Sie darauf, um die Antenne zu drehen.</p>
+  <h3>Eingaben</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Eine Nachricht von <b>nortif state</b> für den Azimutrotor: Das Widget zeichnet <code>position_deg</code> (die Antenne) und <code>target_deg</code> (das Ziel). Ist <code>online</code> <code>false</code>, wird die Antenne grau und gestrichelt gezeichnet, und das Widget sendet nichts.</dd>
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Eine Nachricht von <b>nortif get</b>, die die Station liest: Der Polarglobus wird auf ihre <code>latitude</code> und <code>longitude</code> zentriert. Ohne sie zeigt das Widget die Rose.</dd>
+  </dl>
+  <h3>Ausgaben</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number</span></dt>
+    <dd>Der vom Benutzer gewählte Azimut in Grad (0 bis 360, eine Dezimalstelle), sobald der Zeiger losgelassen wird. Verbinden Sie ihn mit <b>nortif rotate</b>.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p><b>Ansicht</b>: Der Polarglobus zeigt die Welt von der Station aus, mit der Nachtseite; die Antenne zeigt entlang des Großkreises, auf dem sie strahlt. Die Rose zeigt nur den Azimut.</p>
+  <p><b>Bidirektionale Antenne</b>: zeichnet auch das hintere Ende der Antenne, gestrichelt und heller, wie bei einem Dipol.</p>
+  <p>Die Himmelsrichtungen und Hinweise folgen der Sprache der Node-RED-Laufzeit.</p>
+</script>

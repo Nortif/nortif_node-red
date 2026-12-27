@@ -1,0 +1,19 @@
+<script type="text/html" data-help-name="ui-nortif-azimuth">
+  <p>Muestra la antena de un rotor Nortif en el dashboard, en un globo polar centrado en la estación o en una rosa. Haz clic o arrastra sobre él para girar la antena.</p>
+  <h3>Entradas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Un mensaje de <b>nortif state</b> del rotor de acimut: el widget dibuja <code>position_deg</code> (la antena) y <code>target_deg</code> (el objetivo). Cuando <code>online</code> es <code>false</code>, la antena se dibuja gris y discontinua y el widget no envía nada.</dd>
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Un mensaje de <b>nortif get</b> que lee la estación: el globo polar se centra en su <code>latitude</code> y <code>longitude</code>. Sin él, el widget muestra la rosa.</dd>
+  </dl>
+  <h3>Salidas</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number</span></dt>
+    <dd>El acimut que eligió el usuario, en grados (de 0 a 360, con un decimal), al soltar el puntero. Conéctalo a <b>nortif rotate</b>.</dd>
+  </dl>
+  <h3>Detalles</h3>
+  <p><b>Vista</b>: el globo polar muestra el mundo visto desde la estación, con el lado de noche; la antena apunta a lo largo del círculo máximo en el que radia. La rosa muestra solo el acimut.</p>
+  <p><b>Antena bidireccional</b>: dibuja también el extremo trasero de la antena, discontinuo y más claro, como para un dipolo.</p>
+  <p>Los puntos cardinales y los avisos siguen el idioma del runtime de Node-RED.</p>
+</script>
