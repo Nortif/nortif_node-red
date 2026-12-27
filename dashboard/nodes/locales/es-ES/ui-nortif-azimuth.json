@@ -21,7 +21,8 @@
       "s": "S",
       "w": "O",
       "offline": "Drive desconectado",
-      "noStation": "Posición de la estación desconocida"
+      "noStation": "Posición de la estación desconocida",
+      "waiting": "Esperando al rotor"
     },
     "error": {
       "noGroup": "Elige un grupo del dashboard para este widget."

@@ -3,7 +3,7 @@
   <h3>入力</h3>
   <dl class="message-properties">
     <dt>payload <span class="property-type">object</span></dt>
-    <dd>方位角ローテーターの <b>nortif state</b> のメッセージです。ウィジェットは <code>position_deg</code>（アンテナ）と <code>target_deg</code>（ターゲット）を描画します。<code>online</code> が <code>false</code> のとき、アンテナは灰色の破線で描画され、ウィジェットは何も送信しません。</dd>
+    <dd>方位角ローテーターの <b>nortif state</b> のメッセージです。ウィジェットは <code>position_deg</code>（アンテナ）と <code>target_deg</code>（ターゲット）を描画します。<code>online</code> が <code>false</code> のとき、アンテナは灰色の破線で描画され、ウィジェットは何も送信しません。最初のメッセージが届くまで、ウィジェットは「ローテーターを待っています」と表示し、何も送信しません。</dd>
     <dt>payload <span class="property-type">object</span></dt>
     <dd>ステーションを読み取る <b>nortif get</b> のメッセージです。極地球儀はその <code>latitude</code> と <code>longitude</code> を中心にします。これがない場合、ウィジェットはローズを表示します。</dd>
   </dl>

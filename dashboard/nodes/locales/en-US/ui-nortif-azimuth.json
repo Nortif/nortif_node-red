@@ -21,7 +21,8 @@
       "s": "S",
       "w": "W",
       "offline": "Drive offline",
-      "noStation": "Station position unknown"
+      "noStation": "Station position unknown",
+      "waiting": "Waiting for the rotator"
     },
     "error": {
       "noGroup": "Choose a dashboard group for this widget."

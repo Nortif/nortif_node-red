@@ -21,7 +21,8 @@
       "s": "S",
       "w": "O",
       "offline": "Drive hors ligne",
-      "noStation": "Position de la station inconnue"
+      "noStation": "Position de la station inconnue",
+      "waiting": "En attente du rotor"
     },
     "error": {
       "noGroup": "Choisissez un groupe du dashboard pour ce widget."

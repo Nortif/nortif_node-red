@@ -3,7 +3,7 @@
   <h3>入力</h3>
   <dl class="message-properties">
     <dt>payload <span class="property-type">object</span></dt>
-    <dd>仰角ローテーターの <b>nortif state</b> のメッセージです。ウィジェットは <code>position_deg</code>（アンテナ）と <code>target_deg</code>（ターゲット）を描画します。<code>online</code> が <code>false</code> のとき、アンテナは灰色の破線で描画され、ウィジェットは何も送信しません。</dd>
+    <dd>仰角ローテーターの <b>nortif state</b> のメッセージです。ウィジェットは <code>position_deg</code>（アンテナ）と <code>target_deg</code>（ターゲット）を描画します。<code>online</code> が <code>false</code> のとき、アンテナは灰色の破線で描画され、ウィジェットは何も送信しません。最初のメッセージが届くまで、ウィジェットは「ローテーターを待っています」と表示し、何も送信しません。</dd>
   </dl>
   <h3>出力</h3>
   <dl class="message-properties">

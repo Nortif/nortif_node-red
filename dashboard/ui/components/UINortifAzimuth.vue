@@ -114,6 +114,7 @@ export default {
         cardinals: ['N', 'E', 'S', 'W'],
         offline: 'Drive offline',
         noStation: 'Station position unknown',
+        waiting: 'Waiting for the rotator',
         ...(this.props.texts || {}),
       };
     },
@@ -165,11 +166,16 @@ export default {
       if (this.picked !== null) return this.picked;
       return this.view.rotator?.target ?? null;
     },
+    /** Picks need a rotator that has reported its position and is online. */
+    waiting() {
+      return this.view.rotator === null || this.view.rotator.position === null;
+    },
     canPick() {
-      return !this.offline;
+      return !this.offline && !this.waiting;
     },
     note() {
       if (this.offline) return this.texts.offline;
+      if (this.waiting) return this.texts.waiting;
       if (this.props.view !== 'rose' && this.view.station === null) return this.texts.noStation;
       return '';
     },

@@ -14,7 +14,8 @@
     },
     "widget": {
       "elevation": "Elevation",
-      "offline": "Drive offline"
+      "offline": "Drive offline",
+      "waiting": "Waiting for the rotator"
     },
     "error": {
       "noGroup": "Choose a dashboard group for this widget."

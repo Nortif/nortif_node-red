@@ -3,7 +3,7 @@
   <h3>Eingaben</h3>
   <dl class="message-properties">
     <dt>payload <span class="property-type">object</span></dt>
-    <dd>Eine Nachricht von <b>nortif state</b> für den Azimutrotor: Das Widget zeichnet <code>position_deg</code> (die Antenne) und <code>target_deg</code> (das Ziel). Ist <code>online</code> <code>false</code>, wird die Antenne grau und gestrichelt gezeichnet, und das Widget sendet nichts.</dd>
+    <dd>Eine Nachricht von <b>nortif state</b> für den Azimutrotor: Das Widget zeichnet <code>position_deg</code> (die Antenne) und <code>target_deg</code> (das Ziel). Ist <code>online</code> <code>false</code>, wird die Antenne grau und gestrichelt gezeichnet, und das Widget sendet nichts. Bis seine erste Nachricht eintrifft, zeigt das Widget „Warten auf den Rotor“ und sendet ebenfalls nichts.</dd>
     <dt>payload <span class="property-type">object</span></dt>
     <dd>Eine Nachricht von <b>nortif get</b>, die die Station liest: Der Polarglobus wird auf ihre <code>latitude</code> und <code>longitude</code> zentriert. Ohne sie zeigt das Widget die Rose.</dd>
   </dl>

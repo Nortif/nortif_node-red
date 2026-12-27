@@ -14,7 +14,8 @@
     },
     "widget": {
       "elevation": "仰角",
-      "offline": "Drive オフライン"
+      "offline": "Drive オフライン",
+      "waiting": "ローテーターを待っています"
     },
     "error": {
       "noGroup": "このウィジェットのダッシュボードグループを選択してください。"

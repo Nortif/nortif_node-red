@@ -32,7 +32,7 @@
       />
       <circle class="nt-el__hub" :cx="geo.cx" :cy="geo.cy" r="4" />
     </svg>
-    <div v-if="offline" class="nt-el__note">{{ texts.offline }}</div>
+    <div v-if="note" class="nt-el__note">{{ note }}</div>
   </div>
 </template>
 
@@ -57,7 +57,12 @@ export default {
   },
   computed: {
     texts() {
-      return { elevation: 'Elevation', offline: 'Drive offline', ...(this.props.texts || {}) };
+      return {
+        elevation: 'Elevation',
+        offline: 'Drive offline',
+        waiting: 'Waiting for the rotator',
+        ...(this.props.texts || {}),
+      };
     },
     half() {
       return String(this.props.range) === '180';
@@ -95,8 +100,17 @@ export default {
       if (this.picked !== null) return this.picked;
       return this.view.rotator?.target ?? null;
     },
+    /** Picks need a rotator that has reported its position and is online. */
+    waiting() {
+      return this.view.rotator === null || this.view.rotator.position === null;
+    },
     canPick() {
-      return !this.offline;
+      return !this.offline && !this.waiting;
+    },
+    note() {
+      if (this.offline) return this.texts.offline;
+      if (this.waiting) return this.texts.waiting;
+      return '';
     },
     colours() {
       const p = palette(this.dark);

@@ -14,7 +14,8 @@
     },
     "widget": {
       "elevation": "Elevation",
-      "offline": "Drive offline"
+      "offline": "Drive offline",
+      "waiting": "Warten auf den Rotor"
     },
     "error": {
       "noGroup": "Wählen Sie eine Dashboard-Gruppe für dieses Widget."

@@ -9,6 +9,7 @@ module.exports = (RED) => {
     registerWidget(RED, this, config, 'ui-nortif-elevation', (t) => ({
       elevation: t('widget.elevation'),
       offline: t('widget.offline'),
+      waiting: t('widget.waiting'),
     }));
   }
   RED.nodes.registerType('ui-nortif-elevation', UINortifElevationNode);

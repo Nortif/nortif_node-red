@@ -11,6 +11,7 @@ module.exports = (RED) => {
       cardinals: [t('widget.n'), t('widget.e'), t('widget.s'), t('widget.w')],
       offline: t('widget.offline'),
       noStation: t('widget.noStation'),
+      waiting: t('widget.waiting'),
     }));
   }
   RED.nodes.registerType('ui-nortif-azimuth', UINortifAzimuthNode);

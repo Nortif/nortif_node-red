@@ -21,7 +21,8 @@
       "s": "S",
       "w": "W",
       "offline": "Drive offline",
-      "noStation": "Position der Station unbekannt"
+      "noStation": "Position der Station unbekannt",
+      "waiting": "Warten auf den Rotor"
     },
     "error": {
       "noGroup": "Wählen Sie eine Dashboard-Gruppe für dieses Widget."

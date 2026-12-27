@@ -3,7 +3,7 @@
   <h3>Entrées</h3>
   <dl class="message-properties">
     <dt>payload <span class="property-type">object</span></dt>
-    <dd>Un message de <b>nortif state</b> du rotor d’élévation : le widget dessine <code>position_deg</code> (l’antenne) et <code>target_deg</code> (la cible). Quand <code>online</code> vaut <code>false</code>, l’antenne est dessinée en gris et en pointillés et le widget n’envoie rien.</dd>
+    <dd>Un message de <b>nortif state</b> du rotor d’élévation : le widget dessine <code>position_deg</code> (l’antenne) et <code>target_deg</code> (la cible). Quand <code>online</code> vaut <code>false</code>, l’antenne est dessinée en gris et en pointillés et le widget n’envoie rien. Tant que son premier message n’est pas arrivé, le widget affiche « En attente du rotor » et n’envoie rien non plus.</dd>
   </dl>
   <h3>Sorties</h3>
   <dl class="message-properties">
