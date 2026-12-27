@@ -10,5 +10,11 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["lib/**/*.js", "nodes/**/*.js"]
+  "include": [
+    "lib/**/*.js",
+    "nodes/**/*.js",
+    "dashboard/nodes/**/*.js",
+    "dashboard/ui/**/*.js",
+    "dashboard/ui/vue-shim.d.ts"
+  ]
 }

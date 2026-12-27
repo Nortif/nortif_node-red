@@ -1,0 +1,13 @@
+<script type="text/html" data-help-name="ui-nortif-azimuth">
+  <p>Shows the antenna of a Nortif rotator on the dashboard, on a polar globe centred on the station or on an azimuth rose. Click or drag on it to turn the antenna.</p>
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>A message of <b>nortif state</b>: the widget draws <code>position_deg</code> and <code>target_deg</code>.</dd>
+  </dl>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">number</span></dt>
+    <dd>The azimuth the user picked, in degrees. Wire it to <b>nortif rotate</b>.</dd>
+  </dl>
+</script>

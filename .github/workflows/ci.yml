@@ -1,6 +1,6 @@
-# Continuous integration for @nortif/node-red.
-# - check:     lint, type-check, tests and the content of the npm package (Node 24, Node-RED from the lockfile)
-# - node-red:  the tests against each supported Node-RED line on the Node.js versions it supports
+# Continuous integration for @nortif/node-red (repository root) and @nortif/node-red-dashboard-2-rotator (dashboard/).
+# - check:     lint, type-check, tests, the widget build and the content of both npm packages (Node 24)
+# - node-red:  the tests of both packages against each supported Node-RED line on the Node.js versions it supports
 # - secrets:   Gitleaks over the full git history (public repository)
 # Publishing: release.yml.
 name: CI
@@ -58,6 +58,22 @@ jobs:
             if (bad.length) { console.error("Not allowed in the package:", bad); process.exit(1); }
           ' "$RUNNER_TEMP/pack.json"
 
+      - name: Widget package builds and holds only the published files
+        working-directory: dashboard
+        run: |
+          pnpm pack --dry-run --json > "$RUNNER_TEMP/pack-dashboard.json"
+          node -e '
+            const raw = require("fs").readFileSync(process.argv[1], "utf8");
+            const files = JSON.parse(raw.slice(raw.indexOf("{"))).files.map((f) => f.path);
+            const allowed = /^(nodes\/|resources\/|examples\/|LICENSE$|README\.md$|package\.json$)/;
+            const bad = files.filter((f) => !allowed.test(f) || /CLAUDE|\.env|\.npmrc|test\/|\.vue$/.test(f));
+            const need = ["resources/ui-nortif-azimuth.umd.js", "resources/ui-nortif-elevation.umd.js", "README.md", "LICENSE"];
+            const missing = need.filter((f) => !files.includes(f));
+            console.log(files.length, "files");
+            if (bad.length) { console.error("Not allowed in the package:", bad); process.exit(1); }
+            if (missing.length) { console.error("Missing from the package:", missing); process.exit(1); }
+          ' "$RUNNER_TEMP/pack-dashboard.json"
+
   node-red:
     name: Node-RED ${{ matrix.node-red }} on Node.js ${{ matrix.node }}
     runs-on: ubuntu-24.04
@@ -99,7 +115,7 @@ jobs:
       - name: Tests
         run: |
           node --version
-          node --test --test-concurrency=1 test/*.test.js
+          node --test --test-concurrency=1 test/*.test.js dashboard/test/*.test.js
 
   secrets:
     name: Secret scan (Gitleaks)

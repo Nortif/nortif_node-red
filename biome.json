@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/.node-red", "!**/coverage"]
+    "includes": ["**", "!**/node_modules", "!**/.node-red", "!**/coverage", "!dashboard/resources"]
   },
   "formatter": {
     "enabled": true,

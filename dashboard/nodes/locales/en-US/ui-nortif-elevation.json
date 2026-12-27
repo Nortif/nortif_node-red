@@ -1,0 +1,22 @@
+{
+  "ui-nortif-elevation": {
+    "paletteLabel": "nortif elevation",
+    "label": {
+      "group": "Group",
+      "size": "Size",
+      "range": "Range",
+      "label": "Label",
+      "name": "Name"
+    },
+    "range": {
+      "quarter": "0° to 90° (horizon to zenith)",
+      "half": "0° to 180° (over the top)"
+    },
+    "error": {
+      "noGroup": "Choose a dashboard group for this widget."
+    },
+    "status": {
+      "noGroup": "no group"
+    }
+  }
+}

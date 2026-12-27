@@ -1,0 +1,22 @@
+{
+  "ui-nortif-azimuth": {
+    "paletteLabel": "nortif azimuth",
+    "label": {
+      "group": "Group",
+      "size": "Size",
+      "view": "View",
+      "label": "Label",
+      "name": "Name"
+    },
+    "view": {
+      "globe": "Polar globe",
+      "rose": "Azimuth rose"
+    },
+    "error": {
+      "noGroup": "Choose a dashboard group for this widget."
+    },
+    "status": {
+      "noGroup": "no group"
+    }
+  }
+}

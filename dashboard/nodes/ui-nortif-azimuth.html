@@ -1,0 +1,57 @@
+<script type="text/javascript">
+  RED.nodes.registerType('ui-nortif-azimuth', {
+    category: 'dashboard 2',
+    color: '#85CDFF',
+    defaults: {
+      group: { type: 'ui-group', required: true },
+      name: { value: '' },
+      label: { value: '' },
+      view: { value: 'globe' },
+      width: { value: 0, validate: (v) => v >= 0 },
+      height: { value: 0, validate: (v) => v >= 0 },
+      order: { value: 0 },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'font-awesome/fa-compass',
+    paletteLabel: 'nortif azimuth',
+    label: function () {
+      return this.name || this.label || this._('ui-nortif-azimuth.paletteLabel');
+    },
+    oneditprepare: function () {
+      $('#node-input-size').elementSizer({
+        width: '#node-input-width',
+        height: '#node-input-height',
+        group: '#node-input-group',
+      });
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="ui-nortif-azimuth">
+  <div class="form-row">
+    <label for="node-input-group"><i class="fa fa-table"></i> <span data-i18n="ui-nortif-azimuth.label.group"></span></label>
+    <input type="text" id="node-input-group" />
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-object-group"></i> <span data-i18n="ui-nortif-azimuth.label.size"></span></label>
+    <input type="hidden" id="node-input-width" />
+    <input type="hidden" id="node-input-height" />
+    <button class="editor-button" id="node-input-size"></button>
+  </div>
+  <div class="form-row">
+    <label for="node-input-view"><i class="fa fa-globe"></i> <span data-i18n="ui-nortif-azimuth.label.view"></span></label>
+    <select id="node-input-view">
+      <option value="globe" data-i18n="ui-nortif-azimuth.view.globe"></option>
+      <option value="rose" data-i18n="ui-nortif-azimuth.view.rose"></option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-label"><i class="fa fa-font"></i> <span data-i18n="ui-nortif-azimuth.label.label"></span></label>
+    <input type="text" id="node-input-label" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> <span data-i18n="ui-nortif-azimuth.label.name"></span></label>
+    <input type="text" id="node-input-name" />
+  </div>
+</script>

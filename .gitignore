@@ -27,6 +27,8 @@ drafts/
 node_modules/
 coverage/
 *.tgz
+# Built widgets: made by dashboard/build.mjs before every pack and publish
+dashboard/resources/
 
 # Local Node-RED user directory for manual tests
 .node-red/

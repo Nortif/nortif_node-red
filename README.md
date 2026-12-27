@@ -34,6 +34,10 @@ Requires Node-RED 3.1 or later and Node.js 18 or later.
 
 The user guide is at [docs.nortif.com](https://docs.nortif.com).
 
+## Dashboard widgets
+
+To show the antenna on a polar globe, an azimuth rose or an elevation gauge in [FlowFuse Dashboard 2](https://dashboard.flowfuse.com), and turn it by clicking, install the companion package [@nortif/node-red-dashboard-2-rotator](dashboard/README.md) as well. Its source is in [`dashboard/`](dashboard/) of this repository.
+
 ## Messages
 
 **nortif-rotate** takes `msg.payload`:
@@ -79,18 +83,21 @@ Nortif Control allows each token 120 requests and 60 commands per minute and 2 l
 
 ## Development
 
+This repository is a pnpm workspace with two packages: `@nortif/node-red` at the root and `@nortif/node-red-dashboard-2-rotator` in `dashboard/`.
+
 ```sh
 pnpm install
 pnpm lint
 pnpm typecheck
-pnpm test
+pnpm test     # both packages
+pnpm build    # the dashboard widgets
 ```
 
 Tests run the nodes in Node-RED against a fake Nortif Control API; no account or Drive is needed.
 
-Continuous integration (`.github/workflows/ci.yml`) runs these checks on every pull request and on `main`, runs the tests with Node-RED 3.1, 4 and 5 on the Node.js versions each supports, checks that the npm package holds only the published files, and scans the history for secrets.
+Continuous integration (`.github/workflows/ci.yml`) runs these checks on every pull request and on `main`, runs the tests of both packages with Node-RED 3.1, 4 and 5 on the Node.js versions each supports, builds the widgets, checks that each npm package holds only its published files, and scans the history for secrets.
 
-Releases: set the version in `package.json`, then push a tag `vX.Y.Z`. `.github/workflows/release.yml` checks again and publishes to npm with provenance, after a maintainer approves it in the `npm` environment. npm trusts this workflow directly (trusted publishing), so no npm token is stored in the repository.
+Releases: set the version in `package.json`, then push a tag `vX.Y.Z` (for the widgets: `dashboard/package.json` and a tag `dashboard-vX.Y.Z`). `.github/workflows/release.yml` checks again and publishes to npm with provenance, after a maintainer approves it in the `npm` environment. npm trusts this workflow directly (trusted publishing), so no npm token is stored in the repository.
 
 ## License
 
