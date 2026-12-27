@@ -10,7 +10,11 @@
     },
     "range": {
       "quarter": "0° to 90° (horizon to zenith)",
-      "half": "0° to 180° (over the top)"
+      "half": "0° to 180° (horizon to the opposite horizon)"
+    },
+    "widget": {
+      "elevation": "Elevation",
+      "offline": "Drive offline"
     },
     "error": {
       "noGroup": "Choose a dashboard group for this widget."

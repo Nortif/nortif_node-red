@@ -1,0 +1,26 @@
+{
+  "ui-nortif-elevation": {
+    "paletteLabel": "nortif elevation",
+    "label": {
+      "group": "Grupo",
+      "size": "Tamaño",
+      "range": "Rango",
+      "label": "Etiqueta",
+      "name": "Nombre"
+    },
+    "range": {
+      "quarter": "0° a 90° (del horizonte al cénit)",
+      "half": "0° a 180° (del horizonte al horizonte opuesto)"
+    },
+    "widget": {
+      "elevation": "Elevación",
+      "offline": "Drive desconectado"
+    },
+    "error": {
+      "noGroup": "Elige un grupo del dashboard para este widget."
+    },
+    "status": {
+      "noGroup": "sin grupo"
+    }
+  }
+}

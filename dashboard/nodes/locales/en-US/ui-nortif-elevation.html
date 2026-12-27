@@ -1,13 +1,16 @@
 <script type="text/html" data-help-name="ui-nortif-elevation">
-  <p>Shows the elevation of a Nortif rotator on the dashboard, from the horizon to the zenith (or over the top to 180°). Click or drag on it to move the antenna.</p>
+  <p>Shows the elevation of a Nortif rotator on the dashboard, from the horizon to the zenith or to the opposite horizon. Click or drag on it to tilt the antenna.</p>
   <h3>Inputs</h3>
   <dl class="message-properties">
     <dt>payload <span class="property-type">object</span></dt>
-    <dd>A message of <b>nortif state</b> for the elevation rotator: the widget draws <code>position_deg</code> and <code>target_deg</code>.</dd>
+    <dd>A message of <b>nortif state</b> for the elevation rotator: the widget draws <code>position_deg</code> (the antenna) and <code>target_deg</code> (the target). When <code>online</code> is <code>false</code>, the antenna is drawn grey and dashed and the widget sends nothing.</dd>
   </dl>
   <h3>Outputs</h3>
   <dl class="message-properties">
     <dt>payload <span class="property-type">object</span></dt>
-    <dd><code>{"elevation": 30}</code>: the elevation the user picked, in degrees. Wire it to <b>nortif rotate</b>.</dd>
+    <dd><code>{"elevation": 30}</code>: the elevation the user picked, in degrees (one decimal), once the pointer is released. Wire it to <b>nortif rotate</b>, which then turns only the elevation rotator.</dd>
   </dl>
+  <h3>Details</h3>
+  <p><b>Range</b>: a quarter circle from the horizon (0°) to the zenith (90°), or a half circle up to the opposite horizon (180°) for rotators that go over the top.</p>
+  <p>The notes follow the language of the Node-RED runtime.</p>
 </script>

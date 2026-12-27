@@ -1,23 +1,49 @@
 <template>
-  <div class="nt-el">
-    <svg viewBox="0 0 200 200" role="img" :aria-label="props.label || 'Elevation'" @click="pick">
-      <path d="M184,184 A168,168 0 0 0 16,16" fill="none" stroke="currentColor" stroke-opacity="0.4" />
+  <div ref="root" class="nt-el" :style="colours">
+    <div v-if="props.label" class="nt-el__label">{{ props.label }}</div>
+    <svg
+      ref="svg"
+      :viewBox="`0 0 ${geo.W} ${geo.H}`"
+      role="img"
+      :aria-label="props.label || texts.elevation"
+      :class="['nt-el__svg', { 'nt-el__svg--pick': canPick }]"
+      @pointerdown="down"
+      @pointermove="move"
+      @pointerup="up"
+      @pointercancel="cancel"
+    >
+      <!-- Nortif Control's ElevationArc: a quarter circle to the zenith, or a half circle over the top -->
+      <path class="nt-el__ring" :d="arc" />
+      <line class="nt-el__horizon" :x1="half ? geo.cx - geo.r : geo.cx" :y1="geo.cy" :x2="geo.cx + geo.r" :y2="geo.cy" />
       <line
-        v-if="position !== null"
-        x1="16"
-        y1="184"
-        :x2="16 + 168 * Math.cos((position * Math.PI) / 180)"
-        :y2="184 - 168 * Math.sin((position * Math.PI) / 180)"
-        stroke="#85CDFF"
-        stroke-width="3"
+        v-for="t in ticks"
+        :key="t.d"
+        :class="t.major ? 'nt-el__tick nt-el__tick--major' : 'nt-el__tick'"
+        :x1="t.x1"
+        :y1="t.y1"
+        :x2="t.x2"
+        :y2="t.y2"
       />
+      <line v-if="target !== null" class="nt-el__target" v-bind="ray(target)" />
+      <line
+        v-if="elevation !== null"
+        :class="['nt-el__antenna', { 'nt-el__antenna--estimated': offline }]"
+        v-bind="ray(elevation)"
+      />
+      <circle class="nt-el__hub" :cx="geo.cx" :cy="geo.cy" r="4" />
     </svg>
+    <div v-if="offline" class="nt-el__note">{{ texts.offline }}</div>
   </div>
 </template>
 
 <script>
-// Placeholder of the elevation gauge (NOR-340.01): proves the build, the message in and the click out.
-// The gauge of Nortif Control replaces it (NOR-340.04).
+// The elevation widget (NOR-340.04): the antenna's elevation and its target on Nortif Control's elevation gauge. It
+// draws what nortif state sends it and sends the elevation the user picks.
+import { empty, viewOf } from '../../nodes/view.js';
+import { elevationAt, elevationPoint, isDark, palette } from '../geometry.mjs';
+
+const f = (/** @type {number} */ v) => Math.round(v * 10) / 10;
+
 export default {
   name: 'UINortifElevation',
   inject: ['$socket', '$dataTracker'],
@@ -27,39 +53,194 @@ export default {
     state: { type: Object, default: () => ({ enabled: false, visible: false }) },
   },
   data() {
-    return { msg: null };
+    return { view: empty(), picked: null, dragging: false, dark: false };
   },
   computed: {
-    position() {
-      const p = this.msg?.payload?.position_deg;
-      return typeof p === 'number' ? p : null;
+    texts() {
+      return { elevation: 'Elevation', offline: 'Drive offline', ...(this.props.texts || {}) };
+    },
+    half() {
+      return String(this.props.range) === '180';
+    },
+    max() {
+      return this.half ? 180 : 90;
+    },
+    /** Control's drawing: 200 x 200 for the quarter, 400 x 200 for the half, the hub 16 units above the bottom. */
+    geo() {
+      return this.half ? { W: 400, H: 200, cx: 200, cy: 184, r: 168 } : { W: 200, H: 200, cx: 16, cy: 184, r: 168 };
+    },
+    arc() {
+      const { cx, cy, r } = this.geo;
+      const [ex, ey] = elevationPoint(this.max, r, cx, cy, this.max);
+      return `M${f(cx + r)},${f(cy)} A${r},${r} 0 0 0 ${f(ex)},${f(ey)}`;
+    },
+    ticks() {
+      const { cx, cy, r } = this.geo;
+      const out = [];
+      for (let d = 0; d <= this.max; d += 10) {
+        const major = d % 30 === 0;
+        const [x1, y1] = elevationPoint(d, r, cx, cy, this.max);
+        const [x2, y2] = elevationPoint(d, major ? r - 12 : r - 6, cx, cy, this.max);
+        out.push({ d, major, x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2) });
+      }
+      return out;
+    },
+    offline() {
+      return this.view.rotator?.online === false;
+    },
+    elevation() {
+      return this.view.rotator?.position ?? null;
+    },
+    target() {
+      if (this.picked !== null) return this.picked;
+      return this.view.rotator?.target ?? null;
+    },
+    canPick() {
+      return !this.offline;
+    },
+    colours() {
+      const p = palette(this.dark);
+      return {
+        '--nt-el-primary': p.antenna,
+        '--nt-el-target': p.target,
+        '--nt-el-ring': p.ring,
+        '--nt-el-text': p.text,
+        '--nt-el-muted': p.muted,
+      };
     },
   },
   created() {
     this.$dataTracker(this.id, this.onInput, this.onLoad);
   },
+  mounted() {
+    this.readTheme();
+    this.clock = setInterval(() => this.readTheme(), 60_000);
+  },
+  unmounted() {
+    clearInterval(this.clock);
+  },
   methods: {
     onInput(msg) {
-      this.msg = msg;
+      this.view = viewOf(this.view, msg);
+      if (!this.dragging) this.picked = null;
+      this.readTheme();
     },
     onLoad(msg) {
-      if (msg) this.msg = msg;
+      if (msg) this.view = viewOf(this.view, msg);
     },
-    pick(e) {
-      const box = e.currentTarget.getBoundingClientRect();
-      const x = ((e.clientX - box.left) / box.width) * 200 - 16;
-      const y = 184 - ((e.clientY - box.top) / box.height) * 200;
-      const el = Math.round(Math.max(0, Math.min(90, (Math.atan2(Math.max(y, 0), x) * 180) / Math.PI)) * 10) / 10;
-      this.$socket.emit('widget-action', this.id, { payload: { elevation: el } });
+    /** Light or dark from the colour of the group the widget sits in (Dashboard 2's Vuetify theme). */
+    readTheme() {
+      const el = this.$refs.root;
+      if (!el || typeof getComputedStyle === 'undefined') return;
+      const css = getComputedStyle(el);
+      const bg = css.getPropertyValue('--v-theme-group-background') || css.getPropertyValue('--v-theme-surface');
+      this.dark = bg ? isDark(bg) : false;
+    },
+    /** A line from the hub to the ring at elevation `deg`. */
+    ray(deg) {
+      const { cx, cy, r } = this.geo;
+      const [x2, y2] = elevationPoint(deg, r, cx, cy, this.max);
+      return { x1: cx, y1: cy, x2: f(x2), y2: f(y2) };
+    },
+    /** The elevation under the pointer, in the drawing's own units (letterboxing included). */
+    elevationOf(e) {
+      const m = this.$refs.svg.getScreenCTM?.();
+      if (!m) return null;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      return elevationAt(p.x, p.y, this.geo.cx, this.geo.cy, this.max, 8);
+    },
+    down(e) {
+      if (!this.canPick) return;
+      const el = this.elevationOf(e);
+      if (el === null) return;
+      e.preventDefault();
+      this.dragging = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      this.picked = el;
+    },
+    move(e) {
+      if (!this.dragging) return;
+      const el = this.elevationOf(e);
+      if (el !== null) this.picked = el;
+    },
+    up() {
+      if (!this.dragging) return;
+      this.dragging = false;
+      // one move per pick, on release; nortif rotate turns only the elevation rotator for it (NOR-340.02)
+      if (this.picked !== null) this.$socket.emit('widget-action', this.id, { payload: { elevation: this.picked } });
+    },
+    cancel() {
+      this.dragging = false;
+      this.picked = null;
     },
   },
 };
 </script>
 
 <style scoped>
-.nt-el svg {
+.nt-el {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  height: auto;
+  height: 100%;
+  min-height: 0;
+  color: var(--nt-el-text);
+}
+.nt-el__label {
+  align-self: stretch;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.nt-el__svg {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.nt-el__svg--pick {
   cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nt-el__note {
+  font-size: 0.75rem;
+  color: var(--nt-el-muted);
+}
+.nt-el__ring {
+  fill: none;
+  stroke: var(--nt-el-ring);
+  stroke-width: 1.5;
+}
+.nt-el__horizon {
+  stroke: var(--nt-el-ring);
+  stroke-width: 1;
+}
+.nt-el__tick {
+  stroke: var(--nt-el-ring);
+  stroke-width: 1;
+}
+.nt-el__tick--major {
+  stroke-width: 2;
+}
+.nt-el__target {
+  stroke: var(--nt-el-target);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.nt-el__antenna {
+  stroke: var(--nt-el-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.nt-el__antenna--estimated {
+  stroke: var(--nt-el-muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.nt-el__hub {
+  fill: var(--nt-el-text);
 }
 </style>

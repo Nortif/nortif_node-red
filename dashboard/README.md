@@ -37,6 +37,12 @@ Azimuth widget settings:
 | **View**                  | **Polar globe**: the world as seen from the station, with the night side. **Rose**: the azimuth alone. |
 | **Bidirectional antenna** | Also draws the back end of the antenna, dashed and lighter, as for a dipole.                           |
 
+Elevation widget settings:
+
+| Setting   | What it does                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Range** | **0° to 90°**: a quarter circle from the horizon to the zenith. **0° to 180°**: a half circle to the opposite horizon, for rotators that go over the top. |
+
 The widgets follow the dashboard's light or dark theme. Their cardinal points and notes are in the language of the Node-RED runtime.
 
 The user guide is at [docs.nortif.com](https://docs.nortif.com).

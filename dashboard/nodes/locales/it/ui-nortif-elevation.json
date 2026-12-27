@@ -1,0 +1,26 @@
+{
+  "ui-nortif-elevation": {
+    "paletteLabel": "nortif elevation",
+    "label": {
+      "group": "Gruppo",
+      "size": "Dimensione",
+      "range": "Intervallo",
+      "label": "Etichetta",
+      "name": "Nome"
+    },
+    "range": {
+      "quarter": "Da 0° a 90° (dall’orizzonte allo zenit)",
+      "half": "Da 0° a 180° (dall’orizzonte all’orizzonte opposto)"
+    },
+    "widget": {
+      "elevation": "Elevazione",
+      "offline": "Drive offline"
+    },
+    "error": {
+      "noGroup": "Scegli un gruppo della dashboard per questo widget."
+    },
+    "status": {
+      "noGroup": "nessun gruppo"
+    }
+  }
+}

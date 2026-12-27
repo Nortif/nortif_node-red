@@ -1,0 +1,26 @@
+{
+  "ui-nortif-elevation": {
+    "paletteLabel": "nortif elevation",
+    "label": {
+      "group": "グループ",
+      "size": "サイズ",
+      "range": "範囲",
+      "label": "ラベル",
+      "name": "名前"
+    },
+    "range": {
+      "quarter": "0°～90°（水平線から天頂まで）",
+      "half": "0°～180°（水平線から反対側の水平線まで）"
+    },
+    "widget": {
+      "elevation": "仰角",
+      "offline": "Drive オフライン"
+    },
+    "error": {
+      "noGroup": "このウィジェットのダッシュボードグループを選択してください。"
+    },
+    "status": {
+      "noGroup": "グループなし"
+    }
+  }
+}

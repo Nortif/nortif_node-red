@@ -1,0 +1,16 @@
+<script type="text/html" data-help-name="ui-nortif-elevation">
+  <p>Zeigt die Elevation eines Nortif-Rotors im Dashboard, vom Horizont bis zum Zenit oder bis zum gegenüberliegenden Horizont. Klicken oder ziehen Sie darauf, um die Antenne zu neigen.</p>
+  <h3>Eingaben</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Eine Nachricht von <b>nortif state</b> für den Elevationsrotor: Das Widget zeichnet <code>position_deg</code> (die Antenne) und <code>target_deg</code> (das Ziel). Ist <code>online</code> <code>false</code>, wird die Antenne grau und gestrichelt gezeichnet, und das Widget sendet nichts.</dd>
+  </dl>
+  <h3>Ausgaben</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd><code>{"elevation": 30}</code>: die vom Benutzer gewählte Elevation in Grad (eine Dezimalstelle), sobald der Zeiger losgelassen wird. Verbinden Sie sie mit <b>nortif rotate</b>, das dann nur den Elevationsrotor dreht.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p><b>Bereich</b>: ein Viertelkreis vom Horizont (0°) bis zum Zenit (90°) oder ein Halbkreis bis zum gegenüberliegenden Horizont (180°) für Rotoren, die über Kopf drehen.</p>
+  <p>Die Hinweise folgen der Sprache der Node-RED-Laufzeit.</p>
+</script>

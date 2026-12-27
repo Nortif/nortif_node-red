@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const LANGUAGES = ['en-US', 'es-ES', 'de', 'fr', 'it', 'pt-PT', 'ja'];
-const WIDGETS = ['ui-nortif-azimuth'];
+const WIDGETS = ['ui-nortif-azimuth', 'ui-nortif-elevation'];
 const dir = path.join(__dirname, '..', 'nodes', 'locales');
 
 /** @param {any} o @param {string} [prefix] @returns {string[]} */
