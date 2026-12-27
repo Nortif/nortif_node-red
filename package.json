@@ -1,6 +1,6 @@
 {
   "name": "@nortif/node-red",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Monitor and move antenna rotators through Nortif Control from Node-RED",
   "license": "Apache-2.0",
   "author": "Nortif",
