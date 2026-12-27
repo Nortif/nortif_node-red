@@ -86,7 +86,7 @@ import { geoGraticule10, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import landTopo from 'world-atlas/land-110m.json';
 import { empty, viewOf } from '../../nodes/view.js';
-import { azimuthAt, isDark, nightPolygon, norm, palette, polarPoint, polarProjection } from '../geometry.mjs';
+import { azimuthAt, isDark, nightPolygon, palette, polarPoint, polarProjection } from '../geometry.mjs';
 
 const LAND = feature(landTopo, landTopo.objects.land);
 const GRATICULE = geoGraticule10();
@@ -314,7 +314,8 @@ export default {
       if (!this.dragging) return;
       this.dragging = false;
       // one move per pick, on release: nortif rotate's shaper takes the latest anyway, but a drag is not a flood
-      if (this.picked !== null) this.$socket.emit('widget-action', this.id, { payload: norm(this.picked) });
+      // azimuthAt already gives 0-360 with one decimal: normalising again would bring back float noise (264.79999…)
+      if (this.picked !== null) this.$socket.emit('widget-action', this.id, { payload: this.picked });
     },
     cancel() {
       this.dragging = false;

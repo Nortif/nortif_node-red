@@ -26,6 +26,15 @@ describe('geometry', () => {
     assert.equal(g.azimuthAt(150, 50, 100, 100), 45);
   });
 
+  it('gives azimuths and elevations with at most one decimal and no float noise', () => {
+    for (let a = 0; a < 360; a += 0.7) {
+      const [x, y] = g.polarPoint(a, 150, 300, 300);
+      assert.match(String(g.azimuthAt(x, y, 300, 300)), /^\d{1,3}(\.\d)?$/);
+      const [ex, ey] = g.elevationPoint(a / 4, 120, 16, 184, 90);
+      assert.match(String(g.elevationAt(ex, ey, 16, 184, 90)), /^\d{1,2}(\.\d)?$/);
+    }
+  });
+
   it('draws azimuths back to the same point', () => {
     for (const az of [0, 33.3, 90, 181, 359.9]) {
       const [x, y] = g.polarPoint(az, 80, 100, 100);
