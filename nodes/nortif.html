@@ -3,7 +3,6 @@
     // Node colour: brand style guide, colour scale Blue 300 (#85CDFF; dark node labels stay readable on it).
     // It is written out in every registerType: the Flow Library reads these definitions from the source text
     // and cannot follow a constant (test/library.test.js).
-    const DEFAULT_URL = 'https://api.nortif.com';
     const TOKENS_PAGE = 'https://control.nortif.com/account/tokens';
     /** Texts of this node set (namespace of the module's catalog). */
     const tr = (key, vars) => RED._(`@nortif/node-red/nortif:nortif.${key}`, vars);
@@ -20,7 +19,6 @@
         Object.assign(body, override);
       } else if (account) {
         body.id = account.id;
-        body.url = account.url || DEFAULT_URL;
         const token = account.credentials && account.credentials.token;
         if (token && token !== '__PWRD__') body.token = token;
       } else {
@@ -119,11 +117,6 @@
       category: 'config',
       defaults: {
         name: { value: '' },
-        url: {
-          value: DEFAULT_URL,
-          required: true,
-          validate: (v) => /^https:\/\//.test(v) || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]|[^/]+\.localhost)(:\d+)?(\/|$)/.test(v),
-        },
       },
       credentials: {
         token: { type: 'password', required: true },
@@ -138,7 +131,7 @@
           e.preventDefault();
           const $out = $('#nortif-account-result');
           const typed = $('#node-config-input-token').val();
-          const override = { id: this.id, url: $('#node-config-input-url').val() || DEFAULT_URL };
+          const override = { id: this.id };
           if (typed && typed !== '__PWRD__') override.token = typed;
           $out.text(tr('editor.checking'));
           query(null, 'me', null, override)
@@ -249,10 +242,6 @@
   <div class="form-row form-tips">
     <span data-i18n="nortif.editor.tokenTip"></span>
     <a id="nortif-account-tokens" target="_blank" rel="noopener noreferrer" data-i18n="nortif.editor.tokensPage"></a>
-  </div>
-  <div class="form-row">
-    <label for="node-config-input-url"><i class="fa fa-globe"></i> <span data-i18n="nortif.label.url"></span></label>
-    <input type="text" id="node-config-input-url" placeholder="https://api.nortif.com" />
   </div>
   <div class="form-row">
     <label></label>

@@ -21,7 +21,7 @@ let fake;
  * @param {string} [token]
  */
 async function load(nodes, token = TOKEN) {
-  const flow = [{ id: 'acc', type: 'nortif-account', name: 'Home', url: fake.url }, ...nodes];
+  const flow = [{ id: 'acc', type: 'nortif-account', name: 'Home' }, ...nodes];
   await helper.load(nortifNodes, flow, { acc: { token } });
   return flow;
 }
@@ -67,10 +67,13 @@ describe('Nortif nodes in Node-RED', () => {
   after(() => new Promise((r) => helper.stopServer(r)));
   beforeEach(async () => {
     fake = await startFake();
+    // The only way to point the nodes at another Control (see apiBaseUrl).
+    process.env.NORTIF_API_URL = fake.url;
   });
   afterEach(async () => {
     await helper.unload();
     await fake.close();
+    delete process.env.NORTIF_API_URL;
   });
 
   it('keeps the token in the credentials, not in the flow, and never shows it', async () => {
@@ -104,8 +107,8 @@ describe('Nortif nodes in Node-RED', () => {
 
   it('shares one live stream between two account nodes with the same token', async () => {
     const flow = [
-      { id: 'acc', type: 'nortif-account', url: fake.url },
-      { id: 'acc2', type: 'nortif-account', url: fake.url },
+      { id: 'acc', type: 'nortif-account' },
+      { id: 'acc2', type: 'nortif-account' },
       stateNode(),
       stateNode({ id: 'st2', account: 'acc2' }),
       { id: 'out', type: 'helper' },
@@ -305,15 +308,43 @@ describe('Nortif nodes in Node-RED', () => {
     const res = await helper
       .request()
       .post('/nortif-account/query')
-      .send({ id: 'acc', url: fake.url, what: 'devices', stationId: STATION })
+      .send({ id: 'acc', what: 'devices', stationId: STATION })
       .expect(200);
     assert.deepEqual(res.body.result, [{ id: DRIVE, uid: 'drv-a0b1c2d3e4f5', online: true, name: 'Tower' }]);
     assert.ok(!JSON.stringify(res.body).includes(TOKEN));
-    const me = await helper
-      .request()
-      .post('/nortif-account/query')
-      .send({ url: fake.url, token: 'nt_wrong', what: 'me' })
-      .expect(200);
+    const me = await helper.request().post('/nortif-account/query').send({ token: 'nt_wrong', what: 'me' }).expect(200);
     assert.equal(me.body.error.status, 401);
+  });
+
+  it('never takes the API address from a flow or from the editor', async () => {
+    const other = await startFake();
+    try {
+      const flow = [{ id: 'acc', type: 'nortif-account', url: other.url }, stateNode(), { id: 'out', type: 'helper' }];
+      await helper.load(nortifNodes, flow, { acc: { token: TOKEN } });
+      assert.equal(helper.getNode('acc').url, fake.url);
+      await waitFor(() => fake.state.liveRequests >= 1);
+      const res = await helper
+        .request()
+        .post('/nortif-account/query')
+        .send({ id: 'acc', url: other.url, what: 'me' })
+        .expect(200);
+      assert.deepEqual(res.body.result, { name: 'Alex Smith', callsign: 'N0CALL' });
+      await sleep(200);
+      assert.equal(other.state.requests, 0);
+    } finally {
+      await other.close();
+    }
+  });
+
+  it('uses https://api.nortif.com without NORTIF_API_URL, and refuses an insecure one', async () => {
+    delete process.env.NORTIF_API_URL;
+    await helper.load(nortifNodes, [{ id: 'acc', type: 'nortif-account' }], { acc: { token: TOKEN } });
+    const account = helper.getNode('acc');
+    assert.equal(account.url, 'https://api.nortif.com');
+    assert.equal(account.configError, null);
+    await helper.unload();
+    process.env.NORTIF_API_URL = 'http://example.com';
+    await helper.load(nortifNodes, [{ id: 'acc', type: 'nortif-account' }], { acc: { token: TOKEN } });
+    assert.ok(helper.getNode('acc').configError);
   });
 });

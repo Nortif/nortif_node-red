@@ -29,6 +29,8 @@ function startFake(port = 0) {
   const state = {
     /** @type {{ body: any, idempotencyKey: string | undefined, at: number }[]} */
     commands: [],
+    /** Every request, whatever its path or token. */
+    requests: 0,
     liveRequests: 0,
     /** @type {(string | undefined)[]} Last-Event-ID of each live request. */
     lastEventIds: [],
@@ -72,6 +74,7 @@ function startFake(port = 0) {
   }
 
   const server = http.createServer((req, res) => {
+    state.requests += 1;
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     if (req.headers.authorization !== `Bearer ${TOKEN}`) {
       if (url.pathname.endsWith('/live')) state.liveRequests += 1;

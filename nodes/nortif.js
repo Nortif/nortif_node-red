@@ -5,7 +5,7 @@
  * Every request goes to the public Nortif Control API with the personal API token of the account node.
  */
 
-const { ControlClient, NortifApiError, DEFAULT_BASE_URL } = require('../lib/api');
+const { ControlClient, NortifApiError, apiBaseUrl } = require('../lib/api');
 const { StationStream, rotatorOf } = require('../lib/live');
 const { Shaper } = require('../lib/shaper');
 const { createHash } = require('node:crypto');
@@ -86,7 +86,8 @@ module.exports = (RED) => {
   function NortifAccountNode(config) {
     RED.nodes.createNode(this, config);
     this.name = config.name;
-    this.url = config.url || DEFAULT_BASE_URL;
+    // The address never comes from the flow: an older flow may still hold a `url`, which is ignored.
+    this.url = apiBaseUrl();
     const token = this.credentials?.token;
     /** @type {Client | null} */
     this.client = null;
@@ -158,7 +159,8 @@ module.exports = (RED) => {
         return;
       }
       try {
-        const client = new ControlClient({ baseUrl: body.url || DEFAULT_BASE_URL, token, userAgent: userAgent() });
+        // Never an address from the request: it would let the editor send a stored token anywhere.
+        const client = new ControlClient({ baseUrl: apiBaseUrl(), token, userAgent: userAgent() });
         let result;
         switch (body.what) {
           case 'me':

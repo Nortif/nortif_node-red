@@ -6,7 +6,7 @@ Monitor and move your antenna rotators from [Node-RED](https://nodered.org) thro
 
 | Node               | What it does                                                                                       |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
-| **nortif-account** | Your Nortif Control connection: an API token and the API address. Shared by the other nodes.       |
+| **nortif-account** | Your Nortif Control connection: an API token. Shared by the other nodes.                           |
 | **nortif-state**   | Sends a message when a rotator moves, stops, reports a fault, or its Drive goes online or offline. |
 | **nortif-rotate**  | Moves a rotator to an azimuth (and elevation), stops it, goes to a preset or clears a fault.       |
 | **nortif-get**     | Reads a station or a Drive: its details and its current state.                                     |

@@ -3,7 +3,6 @@
     "label": {
       "name": "Nome",
       "token": "Token da API",
-      "url": "Endereço da API",
       "account": "Conta",
       "station": "Estação",
       "drive": "Drive",

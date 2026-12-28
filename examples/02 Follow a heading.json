@@ -146,7 +146,6 @@
   {
     "id": "nortif-example-account",
     "type": "nortif-account",
-    "name": "Nortif Control",
-    "url": "https://api.nortif.com"
+    "name": "Nortif Control"
   }
 ]

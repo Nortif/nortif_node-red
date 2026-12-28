@@ -4,7 +4,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { SseParser } = require('../lib/sse');
 const { Shaper, azimuthDiff } = require('../lib/shaper');
-const { ControlClient, NortifApiError, parseBaseUrl, parseRetryAfter } = require('../lib/api');
+const { ControlClient, NortifApiError, apiBaseUrl, parseBaseUrl, parseRetryAfter } = require('../lib/api');
 const { StationStream } = require('../lib/live');
 const { startFake, TOKEN, STATION, DRIVE } = require('./fake-control');
 const { sleep, waitFor } = require('./util');
@@ -181,6 +181,19 @@ describe('ControlClient', () => {
     fake = await startFake();
   });
   after(() => fake.close());
+
+  it('uses https://api.nortif.com unless NORTIF_API_URL is set on the host', () => {
+    const saved = process.env.NORTIF_API_URL;
+    try {
+      delete process.env.NORTIF_API_URL;
+      assert.equal(apiBaseUrl(), 'https://api.nortif.com');
+      process.env.NORTIF_API_URL = 'https://staging.example';
+      assert.equal(apiBaseUrl(), 'https://staging.example');
+    } finally {
+      if (saved === undefined) delete process.env.NORTIF_API_URL;
+      else process.env.NORTIF_API_URL = saved;
+    }
+  });
 
   it('refuses plain http except to this computer', () => {
     assert.throws(() => parseBaseUrl('http://api.nortif.com'), NortifApiError);

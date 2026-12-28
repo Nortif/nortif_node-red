@@ -3,7 +3,6 @@
     "label": {
       "name": "名前",
       "token": "API トークン",
-      "url": "API アドレス",
       "account": "アカウント",
       "station": "ステーション",
       "drive": "Drive",
