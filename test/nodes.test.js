@@ -213,6 +213,57 @@ describe('Nortif nodes in Node-RED', () => {
     assert.deepEqual(fake.state.commands[0].body.args, { ch: 2, deg: 30 });
   });
 
+  it('nortif-rotate sends one rotate per rotator to a Drive that refuses both in one command (409)', async () => {
+    await load([
+      rotateNode({ elevationChannel: '2' }),
+      { id: 'sent', type: 'helper' },
+      { id: 'progress', type: 'helper' },
+    ]);
+    fake.state.targetsSupported = false;
+    const rot = helper.getNode('rot');
+    /** @type {any[]} */
+    const statuses = [];
+    rot.on('call:status', (/** @type {any} */ call) => statuses.push(call.args[0]));
+    rot.receive({ payload: { azimuth: 200, elevation: 45 } });
+    await waitFor(() => fake.state.commands.length === 2);
+    rot.receive({ payload: { azimuth: 210, elevation: 40 } });
+    await waitFor(() => fake.state.commands.length === 4, 4000);
+    assert.deepEqual(
+      fake.state.commands.map((c) => c.body.args),
+      [
+        { ch: 1, deg: 200 },
+        { ch: 2, deg: 45 },
+        { ch: 1, deg: 210 },
+        { ch: 2, deg: 40 },
+      ],
+    );
+    assert.ok(!statuses.some((s) => s.fill === 'red'), JSON.stringify(statuses));
+  });
+
+  it('nortif-rotate keeps one command for both rotators after a device_offline 409', async () => {
+    await load([
+      rotateNode({ elevationChannel: '2' }),
+      { id: 'sent', type: 'helper' },
+      { id: 'progress', type: 'helper' },
+    ]);
+    fake.state.commandFail = { status: 409, code: 'device_offline' };
+    const rot = helper.getNode('rot');
+    /** @type {any[]} */
+    const statuses = [];
+    rot.on('call:status', (/** @type {any} */ call) => statuses.push(call.args[0]));
+    rot.receive({ payload: { azimuth: 200, elevation: 45 } });
+    await waitFor(() => statuses.some((s) => s.fill === 'red'));
+    fake.state.commandFail = null;
+    rot.receive({ payload: { azimuth: 210, elevation: 40 } });
+    await waitFor(() => fake.state.commands.length === 1, 4000);
+    assert.deepEqual(fake.state.commands[0].body.args, {
+      targets: [
+        { ch: 1, deg: 210 },
+        { ch: 2, deg: 40 },
+      ],
+    });
+  });
+
   it('nortif-rotate joins an azimuth and an elevation picked within the interval into one move', async () => {
     await load([
       rotateNode({ elevationChannel: '2', interval: 2 }),

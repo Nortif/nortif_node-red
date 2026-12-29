@@ -395,6 +395,8 @@ module.exports = (RED) => {
     let timer;
     let closed = false;
     let sending = false;
+    // Set when the Drive refused a move of both rotators in one command (firmware before 0.1.54).
+    let onePerRotator = false;
 
     const unsubscribe = stream.subscribe((/** @type {import('../lib/live').LiveMessage} */ m) => {
       if (m.type === 'link') {
@@ -465,6 +467,24 @@ module.exports = (RED) => {
       timer = setTimeout(tick, Math.max(0, wake - now));
     }
 
+    /**
+     * The commands of an action: one, or one per rotator once the Drive refused a move of both in one command.
+     * @param {import('../lib/shaper').Action} action
+     * @returns {import('../lib/api').CommandRequest[]}
+     */
+    function commandsOf(action) {
+      if (action.kind === 'stop') return [{ name: 'stop', args: elCh === null ? { ch: azCh } : {} }];
+      /** @type {{ ch: 1 | 2, deg: number }[]} */
+      const targets = [];
+      // The elevation alone is only queued when the node has an elevation rotator.
+      if (action.target.az !== undefined) targets.push({ ch: azCh, deg: action.target.az });
+      if (action.target.el !== undefined && elCh !== null) targets.push({ ch: elCh, deg: action.target.el });
+      if (targets.length > 1 && !onePerRotator) {
+        return [{ name: 'rotate', args: { targets }, expires_in_s: action.expiresInS }];
+      }
+      return targets.map((one) => ({ name: 'rotate', args: one, expires_in_s: action.expiresInS }));
+    }
+
     async function tick() {
       if (closed || sending) return;
       const now = Date.now();
@@ -479,29 +499,9 @@ module.exports = (RED) => {
         return;
       }
       const action = r.action;
-      /** @type {import('../lib/api').CommandRequest} */
-      let command;
-      if (action.kind === 'stop') {
-        command = { name: 'stop', args: elCh === null ? { ch: azCh } : {} };
-      } else if (action.target.az === undefined || elCh === null || action.target.el === undefined) {
-        // One axis: the azimuth, or the elevation alone (only queued when the node has an elevation rotator).
-        const one =
-          action.target.az === undefined
-            ? { ch: /** @type {1|2} */ (elCh), deg: /** @type {number} */ (action.target.el) }
-            : { ch: azCh, deg: action.target.az };
-        command = { name: 'rotate', args: one, expires_in_s: action.expiresInS };
-      } else {
-        command = {
-          name: 'rotate',
-          args: {
-            targets: [
-              { ch: azCh, deg: action.target.az },
-              { ch: elCh, deg: action.target.el },
-            ],
-          },
-          expires_in_s: action.expiresInS,
-        };
-      }
+      let commands = commandsOf(action);
+      /** @type {import('../lib/api').CommandRequest | undefined} */
+      let current;
       sending = true;
       try {
         if (action.kind === 'rotate') {
@@ -509,14 +509,27 @@ module.exports = (RED) => {
         } else {
           node.status({ fill: 'blue', shape: 'dot', text: t('status.stopping') });
         }
-        await post(command);
+        try {
+          for (current of commands) await post(current);
+        } catch (e) {
+          // Drive firmware before 0.1.54 answers 409 to `targets`: send one rotate per rotator from now on.
+          const refused =
+            e instanceof NortifApiError &&
+            e.status === 409 &&
+            e.code !== 'device_offline' &&
+            commands.some((c) => c.args !== undefined && 'targets' in c.args);
+          if (!refused) throw e;
+          onePerRotator = true;
+          commands = commandsOf(action);
+          for (current of commands) await post(current);
+        }
       } catch (e) {
         if (e instanceof NortifApiError && e.status === 429) {
           shaper.rateLimited(action, e.retryAfterMs ?? 5000, Date.now());
           node.status({ fill: 'yellow', shape: 'ring', text: t('status.rateLimited') });
         } else {
           node.status({ fill: 'red', shape: 'ring', text: errorText(e) });
-          node.error(errorText(e), { payload: command });
+          node.error(errorText(e), { payload: current });
         }
       } finally {
         sending = false;

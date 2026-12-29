@@ -38,6 +38,10 @@ function startFake(port = 0) {
     maxLiveOpen: 0,
     /** Answer the next n commands with 429. */
     next429: 0,
+    /** Drive firmware 0.1.54 or later: rotate with `targets`; older answers 409 conflict. */
+    targetsSupported: true,
+    /** @type {{ status: number, code: string } | null} Answer every command with this problem. */
+    commandFail: null,
     retryAfterS: 1,
     /** Report accepted, then `finish`, for every command through the live stream. */
     autoComplete: true,
@@ -129,6 +133,14 @@ function startFake(port = 0) {
           return;
         }
         const body = JSON.parse(raw);
+        if (state.commandFail) {
+          problem(res, state.commandFail.status, state.commandFail.code);
+          return;
+        }
+        if (!state.targetsSupported && body.args?.targets) {
+          problem(res, 409, 'conflict');
+          return;
+        }
         const key = /** @type {string | undefined} */ (req.headers['idempotency-key']);
         state.commands.push({ body, idempotencyKey: key, at: Date.now() });
         const command = {
