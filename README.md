@@ -1,6 +1,6 @@
 # Nortif nodes for Node-RED
 
-Monitor and move your antenna rotators from [Node-RED](https://nodered.org) through [Nortif Control](https://control.nortif.com).
+Monitor and move your antenna rotators from [Node-RED](https://nodered.org) through [Nortif Control](https://staging-control.nortif.com).
 
 `@nortif/node-red` adds four nodes to the Node-RED palette:
 

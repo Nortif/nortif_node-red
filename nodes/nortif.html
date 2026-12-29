@@ -3,7 +3,8 @@
     // Node colour: brand style guide, colour scale Blue 300 (#85CDFF; dark node labels stay readable on it).
     // It is written out in every registerType: the Flow Library reads these definitions from the source text
     // and cannot follow a constant (test/library.test.js).
-    const TOKENS_PAGE = 'https://control.nortif.com/account/tokens';
+    // The same page as TOKENS_PAGE in lib/api.js (test/lib.test.js checks it).
+    const TOKENS_PAGE = 'https://staging-control.nortif.com/account/tokens';
     /** Texts of this node set (namespace of the module's catalog). */
     const tr = (key, vars) => RED._(`@nortif/node-red/nortif:nortif.${key}`, vars);
 

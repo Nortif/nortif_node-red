@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const helper = require('node-red-node-test-helper');
 const nortifNodes = require('../nodes/nortif.js');
+const { DEFAULT_BASE_URL } = require('../lib/api');
 const { startFake, TOKEN, STATION, DRIVE } = require('./fake-control');
 const { sleep, waitFor } = require('./util');
 
@@ -336,11 +337,11 @@ describe('Nortif nodes in Node-RED', () => {
     }
   });
 
-  it('uses https://api.nortif.com without NORTIF_API_URL, and refuses an insecure one', async () => {
+  it('uses the default address without NORTIF_API_URL, and refuses an insecure one', async () => {
     delete process.env.NORTIF_API_URL;
     await helper.load(nortifNodes, [{ id: 'acc', type: 'nortif-account' }], { acc: { token: TOKEN } });
     const account = helper.getNode('acc');
-    assert.equal(account.url, 'https://api.nortif.com');
+    assert.equal(account.url, DEFAULT_BASE_URL);
     assert.equal(account.configError, null);
     await helper.unload();
     process.env.NORTIF_API_URL = 'http://example.com';

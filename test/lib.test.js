@@ -4,7 +4,15 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { SseParser } = require('../lib/sse');
 const { Shaper, azimuthDiff } = require('../lib/shaper');
-const { ControlClient, NortifApiError, apiBaseUrl, parseBaseUrl, parseRetryAfter } = require('../lib/api');
+const {
+  ControlClient,
+  NortifApiError,
+  DEFAULT_BASE_URL,
+  TOKENS_PAGE,
+  apiBaseUrl,
+  parseBaseUrl,
+  parseRetryAfter,
+} = require('../lib/api');
 const { StationStream } = require('../lib/live');
 const { startFake, TOKEN, STATION, DRIVE } = require('./fake-control');
 const { sleep, waitFor } = require('./util');
@@ -182,17 +190,28 @@ describe('ControlClient', () => {
   });
   after(() => fake.close());
 
-  it('uses https://api.nortif.com unless NORTIF_API_URL is set on the host', () => {
+  it('uses the default address unless NORTIF_API_URL is set on the host', () => {
     const saved = process.env.NORTIF_API_URL;
     try {
       delete process.env.NORTIF_API_URL;
-      assert.equal(apiBaseUrl(), 'https://api.nortif.com');
+      assert.equal(apiBaseUrl(), DEFAULT_BASE_URL);
       process.env.NORTIF_API_URL = 'https://staging.example';
       assert.equal(apiBaseUrl(), 'https://staging.example');
     } finally {
       if (saved === undefined) delete process.env.NORTIF_API_URL;
       else process.env.NORTIF_API_URL = saved;
     }
+  });
+
+  it('uses an API host that exists today, and the editor links the same tokens page', () => {
+    // api.nortif.com does not resolve before the production launch (NOR-346).
+    assert.equal(DEFAULT_BASE_URL, 'https://staging-api.nortif.com');
+    const html = require('node:fs').readFileSync(
+      require('node:path').join(__dirname, '..', 'nodes', 'nortif.html'),
+      'utf8',
+    );
+    assert.ok(html.includes(`const TOKENS_PAGE = '${TOKENS_PAGE}';`));
+    assert.equal(new URL(TOKENS_PAGE).hostname, new URL(DEFAULT_BASE_URL).hostname.replace(/api/, 'control'));
   });
 
   it('refuses plain http except to this computer', () => {
