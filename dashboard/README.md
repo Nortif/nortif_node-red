@@ -79,7 +79,7 @@ The widgets follow the dashboard's light or dark theme. Their cardinal points an
 
 Ready-made flow: **Menu → Import → Examples → @nortif/node-red-dashboard-2-rotator → Antenna on a polar globe** (both widgets, a Stop button, nortif get, nortif state and nortif rotate on the dashboard page `/dashboard/antenna`).
 
-The full guide: [Dashboard widgets on docs.nortif.com](https://docs.nortif.com/en/interfaces/node-red#dashboard-widgets).
+The full guide: [Dashboard widgets on docs.nortif.com](https://docs.nortif.com/en/interfaces/integrations/node-red#dashboard-widgets).
 
 ## Development
 

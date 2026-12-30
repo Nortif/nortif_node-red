@@ -66,7 +66,7 @@ Requires Node-RED 3.1 or later and Node.js 18 or later.
 
 4. Import a ready-made flow: **Menu → Import → Examples → @nortif/node-red**.
 
-The full guide, with more flows: [Node-RED on docs.nortif.com](https://docs.nortif.com/en/interfaces/node-red).
+The full guide, with more flows: [Node-RED on docs.nortif.com](https://docs.nortif.com/en/interfaces/integrations/node-red).
 
 ## Dashboard widgets
 
