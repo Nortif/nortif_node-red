@@ -1,6 +1,34 @@
-# Nortif nodes for Node-RED
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/logo-on-dark.svg">
+    <img src="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/logo-on-light.svg" alt="Nortif" width="260">
+  </picture>
+</p>
 
-Monitor and move your antenna rotators from [Node-RED](https://nodered.org) through [Nortif Control](https://staging-control.nortif.com).
+<h1 align="center">Nortif nodes for Node-RED</h1>
+
+<p align="center">
+  Monitor and move your antenna rotators from <a href="https://nodered.org">Node-RED</a> through <a href="https://staging-control.nortif.com">Nortif Control</a>:<br>
+  live azimuth and elevation, go-to moves, presets and Stop, in your own flows and dashboards.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@nortif/node-red"><img src="https://img.shields.io/npm/v/@nortif/node-red?style=for-the-badge&color=01A0E9&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@nortif/node-red"><img src="https://img.shields.io/npm/dm/@nortif/node-red?style=for-the-badge&color=01A0E9" alt="npm downloads"></a>
+  <a href="https://flows.nodered.org/node/@nortif/node-red"><img src="https://img.shields.io/badge/Flow%20Library-%40nortif%2Fnode--red-8F0000?style=for-the-badge&logo=nodered&logoColor=white" alt="Node-RED Flow Library"></a>
+  <br>
+  <img src="https://img.shields.io/badge/Node--RED-3.1%2B-8F0000?style=for-the-badge&logo=nodered&logoColor=white" alt="Node-RED 3.1 or later">
+  <img src="https://img.shields.io/badge/Node.js-18%2B-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 18 or later">
+  <a href="https://github.com/Nortif/nortif_node-red/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Nortif/nortif_node-red/ci.yml?branch=main&label=tests&style=for-the-badge" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-042143?style=for-the-badge" alt="License Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/widgets-dark.webp">
+    <img src="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/widgets-light.webp" alt="A Node-RED dashboard with the Nortif widgets: the antenna on a polar globe centred on the station, the elevation gauge and a red Stop button" width="720">
+  </picture>
+</p>
 
 `@nortif/node-red` adds four nodes to the Node-RED palette:
 
@@ -11,7 +39,7 @@ Monitor and move your antenna rotators from [Node-RED](https://nodered.org) thro
 | **nortif-rotate**  | Moves a rotator to an azimuth (and elevation), stops it, goes to a preset or clears a fault.       |
 | **nortif-get**     | Reads a station or a Drive: its details and its current state.                                     |
 
-> Status: v0.2, published on [npm](https://www.npmjs.com/package/@nortif/node-red) and in the [Node-RED Flow Library](https://flows.nodered.org/node/@nortif/node-red).
+Published on [npm](https://www.npmjs.com/package/@nortif/node-red) and in the [Node-RED Flow Library](https://flows.nodered.org/node/@nortif/node-red). The dashboard widgets above come with the companion package [@nortif/node-red-dashboard-2-rotator](#dashboard-widgets).
 
 ## Install
 
@@ -29,10 +57,16 @@ Requires Node-RED 3.1 or later and Node.js 18 or later.
 
 1. In Nortif Control, open **Settings → API** and create a token. Choose **Read only** to monitor, or **Read and control** to also move rotators. You can limit it to some stations.
 2. In Node-RED, drag a **nortif-state** node into a flow and open it. Next to **Account**, click the pencil, paste the token and click **Add**.
-3. Choose the station, the Drive and the rotator. Deploy.
+
+   <img src="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/account.webp" alt="The nortif-account dialog: a name, the API token, where to create it, and Check showing Connected as Alex Smith (N0CALL)" width="420">
+
+3. Choose the station, the Drive and the rotator. Deploy. **nortif-rotate** asks the same, plus how often it may send a move:
+
+   <img src="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/rotate.webp" alt="The nortif-rotate dialog: account, station, Drive, the azimuth and elevation rotators, minimum interval, deadband and deadline" width="380">
+
 4. Import a ready-made flow: **Menu → Import → Examples → @nortif/node-red**.
 
-The user guide is at [docs.nortif.com](https://docs.nortif.com).
+The full guide, with more flows: [Node-RED on docs.nortif.com](https://docs.nortif.com/en/interfaces/node-red).
 
 ## Dashboard widgets
 
@@ -77,6 +111,12 @@ Output 1 sends the command as Nortif Control accepted it (`status: "sent"`); out
 - **Position and go-to dashboard:** a gauge with the azimuth, a box to send an azimuth and a Stop button. Needs [@flowfuse/node-red-dashboard](https://flows.nodered.org/node/@flowfuse/node-red-dashboard).
 - **Follow a heading:** sends the azimuth another flow computes (tracking, direction finding).
 - **Stop on high wind:** stops the rotator when your weather station reports more than 60 km/h.
+
+**Follow a heading**, imported:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Nortif/nortif_node-red/main/docs/images/flow.webp" alt="The Follow a heading example: an inject node every second, a function with your heading source, nortif rotate with its done status, and debug nodes for sent, progress and errors" width="760">
+</p>
 
 The examples share one account node: importing a second example reuses it.
 
